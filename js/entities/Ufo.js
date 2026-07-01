@@ -1,15 +1,24 @@
 import { CONFIG } from '../core/Constants.js';
 import { randRange, wrapPosition } from '../utils/math.js';
 
-/** Flying saucer enemy. Large = slow/random fire, Small = fast/erratic/aimed fire. */
+const SPECS = {
+  LARGE: CONFIG.UFO_LARGE,
+  SMALL: CONFIG.UFO_SMALL,
+  BOSS: CONFIG.UFO_BOSS,
+};
+
+/** Flying saucer enemy. Large = slow/random fire, Small = fast/erratic/aimed fire,
+ * Boss (Mothership) = slow/tanky/multi-hit with a 3-way aimed spread attack. */
 export class Ufo {
   constructor(sizeKey, x, y, width, height) {
-    this.sizeKey = sizeKey; // 'LARGE' | 'SMALL'
-    const spec = sizeKey === 'LARGE' ? CONFIG.UFO_LARGE : CONFIG.UFO_SMALL;
+    this.sizeKey = sizeKey; // 'LARGE' | 'SMALL' | 'BOSS'
+    const spec = SPECS[sizeKey] || CONFIG.UFO_LARGE;
     this.radius = spec.radius;
     this.score = spec.score;
     this.speed = spec.speed;
     this.fireIntervalMs = spec.fireIntervalMs;
+    this.hitPoints = spec.hitPoints || 1;
+    this.maxHitPoints = this.hitPoints;
     this.x = x;
     this.y = y;
     this.vx = (x < width / 2 ? 1 : -1) * this.speed;
@@ -42,7 +51,7 @@ export class Ufo {
     this.fireTimer = this.fireIntervalMs;
   }
 
-  /** Aim angle: random spray for large, aimed-at-target (with slight spread) for small. */
+  /** Aim angle: random spray for large, aimed-at-target (with slight spread) for small/boss. */
   getFireAngle(target) {
     if (this.sizeKey === 'LARGE' || !target) {
       return randRange(0, Math.PI * 2);
@@ -51,5 +60,18 @@ export class Ufo {
     const dy = target.y - this.y;
     const base = Math.atan2(dy, dx) + Math.PI / 2; // convert to game's angle-from-up convention
     return base + randRange(-0.08, 0.08);
+  }
+
+  /** Returns 1 or 3 fire angles depending on whether this UFO has a spread attack. */
+  getFireAngles(target) {
+    if (this.sizeKey !== 'BOSS') return [this.getFireAngle(target)];
+    const base = this.getFireAngle(target);
+    return [base - 0.3, base, base + 0.3];
+  }
+
+  /** Applies bullet damage; returns true once hit points are exhausted. */
+  takeHit() {
+    this.hitPoints -= 1;
+    return this.hitPoints <= 0;
   }
 }

@@ -29,6 +29,7 @@ export const CONFIG = {
   UFO_INTERVAL_JITTER_MS: 20000,
   UFO_LARGE: { radius: 22, speed: 80, score: 200, fireIntervalMs: 1500 },
   UFO_SMALL: { radius: 12, speed: 160, score: 1000, fireIntervalMs: 900 },
+  UFO_BOSS: { radius: 42, speed: 45, score: 5000, fireIntervalMs: 700, hitPoints: 6 },
   UFO_BULLET_SPEED: 420,
 
   HYPERSPACE_DEATH_CHANCE: 0.1,
@@ -55,6 +56,7 @@ export const CONFIG = {
     SHIP: 14,
     UFO_LARGE: 7,
     UFO_SMALL: 5,
+    UFO_BOSS: 12,
   },
   FLASH_DURATION_S: 0.12,
 
@@ -68,6 +70,8 @@ export const CONFIG = {
   FRENZY_DURATION_S: 10,
   FRENZY_SCORE_MULTIPLIER: 2,
   FRENZY_EXTRA_ASTEROIDS: 3,
+
+  BOSS_WAVE_INTERVAL: 5,
 };
 
 // RGB triples matching the neon palette in RenderingSystem, used for particle bursts.
@@ -78,6 +82,7 @@ export const PARTICLE_COLORS = {
   SMALL: [255, 64, 129],
   UFO_LARGE: [57, 255, 20],
   UFO_SMALL: [24, 255, 255],
+  UFO_BOSS: [255, 23, 68],
 };
 
 export const STATES = Object.freeze({

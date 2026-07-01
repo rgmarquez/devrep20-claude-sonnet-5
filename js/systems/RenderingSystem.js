@@ -87,7 +87,7 @@ export class RenderingSystem {
   drawUfo(ufo) {
     if (!ufo) return;
     const r = ufo.radius;
-    const color = ufo.sizeKey === 'SMALL' ? PALETTE.UFO_SMALL : PALETTE.UFO_LARGE;
+    const color = ufo.sizeKey === 'SMALL' ? PALETTE.UFO_SMALL : ufo.sizeKey === 'BOSS' ? '#ff1744' : PALETTE.UFO_LARGE;
     this.drawPolygon(
       [
         { x: ufo.x - r, y: ufo.y },
@@ -110,6 +110,20 @@ export class RenderingSystem {
       false,
       10,
     );
+    if (ufo.sizeKey === 'BOSS') this.drawBossHealthBar(ufo);
+  }
+
+  drawBossHealthBar(ufo) {
+    const { ctx } = this;
+    const width = ufo.radius * 2.4;
+    const x = ufo.x - width / 2;
+    const y = ufo.y - ufo.radius - 16;
+    const frac = Math.max(0, ufo.hitPoints / ufo.maxHitPoints);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x, y, width, 6);
+    ctx.fillStyle = '#ff1744';
+    ctx.fillRect(x, y, width * frac, 6);
   }
 
   drawParticles(particles) {

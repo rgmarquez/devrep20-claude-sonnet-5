@@ -63,6 +63,10 @@ export class StardustManager {
   }
 
   _save() {
-    this.storage.setItem(STORAGE_KEY, JSON.stringify({ balance: this.balance, levels: this.levels }));
+    try {
+      this.storage.setItem(STORAGE_KEY, JSON.stringify({ balance: this.balance, levels: this.levels }));
+    } catch {
+      // Ignore storage errors (e.g. disabled/unavailable localStorage).
+    }
   }
 }

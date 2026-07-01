@@ -104,7 +104,8 @@ export class AudioManager {
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
     osc.type = 'square';
-    osc.frequency.setValueAtTime(sizeKey === 'SMALL' ? 400 : 220, t0);
+    const freq = sizeKey === 'SMALL' ? 400 : sizeKey === 'BOSS' ? 130 : 220;
+    osc.frequency.setValueAtTime(freq, t0);
     gain.gain.setValueAtTime(0.08, t0);
     osc.connect(gain).connect(this.master);
     osc.start(t0);

@@ -50,6 +50,10 @@ export class AchievementsManager {
   }
 
   _save() {
-    this.storage.setItem(STORAGE_KEY, JSON.stringify([...this.unlocked]));
+    try {
+      this.storage.setItem(STORAGE_KEY, JSON.stringify([...this.unlocked]));
+    } catch {
+      // Ignore storage errors (e.g. disabled/unavailable localStorage).
+    }
   }
 }

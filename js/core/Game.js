@@ -116,6 +116,10 @@ export class Game {
       this.frenzy = { timer: CONFIG.FRENZY_DURATION_S };
       this.toasts.push({ text: 'FRENZY MODE', timer: 2.5 });
     }
+
+    if (this.wave % CONFIG.BOSS_WAVE_INTERVAL === 0) {
+      this._spawnBoss();
+    }
   }
 
   _scoreMultiplier() {
@@ -392,11 +396,23 @@ export class Game {
     this.audio.startSaucer(sizeKey);
   }
 
+  _spawnBoss() {
+    const fromLeft = Math.random() < 0.5;
+    const x = fromLeft ? 0 : this.width;
+    const y = this.height / 2;
+    this.ufo = new Ufo('BOSS', x, y, this.width, this.height);
+    this.ufo.age = 0;
+    this.ufo.maxAge = 45000;
+    this.audio.startSaucer('BOSS');
+    this.toasts.push({ text: 'MOTHERSHIP INBOUND', timer: 3 });
+  }
+
   _ufoFire() {
     const target = this.ship && this.ship.alive ? this.ship : null;
-    const angle = this.ufo.getFireAngle(target);
     const diag = Math.hypot(this.width, this.height);
-    this.ufoBullets.push(new Bullet(this.ufo.x, this.ufo.y, angle, false, diag));
+    this.ufo.getFireAngles(target).forEach((angle) => {
+      this.ufoBullets.push(new Bullet(this.ufo.x, this.ufo.y, angle, false, diag));
+    });
     this.ufo.resetFireTimer();
   }
 
@@ -449,25 +465,28 @@ export class Game {
 
     if (events.bulletUfoHit && this.ufo) {
       events.bulletUfoHit.life = 0;
-      this.score += this.ufo.score * this._scoreMultiplier();
-      this.combo.registerKill();
-      const wasSmallUfo = this.ufo.sizeKey === 'SMALL';
+      const destroyedBoss = this.ufo.takeHit();
       this.particles.push(
-        ...Particle.burst(
-          this.ufo.x,
-          this.ufo.y,
-          CONFIG.PARTICLE_COUNT_ASTEROID,
-          CONFIG.PARTICLE_LIFE,
-          PARTICLE_COLORS[this.ufo.sizeKey === 'SMALL' ? 'UFO_SMALL' : 'UFO_LARGE'],
-        ),
+        ...Particle.burst(events.bulletUfoHit.x, events.bulletUfoHit.y, 4, 0.4, PARTICLE_COLORS.UFO_BOSS),
       );
-      this.audio.stopSaucer();
-      this.ufo = null;
-      this.ufoSpawnTimer = this._nextUfoInterval();
-      this.shake.trigger(CONFIG.SHAKE_MAGNITUDE[wasSmallUfo ? 'UFO_SMALL' : 'UFO_LARGE']);
-      this._maybeDropPowerUp(events.bulletUfoHit.x, events.bulletUfoHit.y);
-      this.stats.ufoKills += 1;
-      if (this.stats.ufoKills === 1) this._unlockAchievement(ACHIEVEMENTS.UFO_HUNTER);
+      if (!destroyedBoss) {
+        this.audio.playExplosion('SMALL');
+      } else {
+        this.score += this.ufo.score * this._scoreMultiplier();
+        this.combo.registerKill();
+        const ufoColorKey = this.ufo.sizeKey === 'SMALL' ? 'UFO_SMALL' : this.ufo.sizeKey === 'BOSS' ? 'UFO_BOSS' : 'UFO_LARGE';
+        this.particles.push(
+          ...Particle.burst(this.ufo.x, this.ufo.y, CONFIG.PARTICLE_COUNT_ASTEROID * 2, CONFIG.PARTICLE_LIFE, PARTICLE_COLORS[ufoColorKey]),
+        );
+        this.audio.stopSaucer();
+        const shakeKey = this.ufo.sizeKey === 'SMALL' ? 'UFO_SMALL' : this.ufo.sizeKey === 'BOSS' ? 'UFO_BOSS' : 'UFO_LARGE';
+        this.shake.trigger(CONFIG.SHAKE_MAGNITUDE[shakeKey]);
+        this._maybeDropPowerUp(events.bulletUfoHit.x, events.bulletUfoHit.y);
+        this.stats.ufoKills += 1;
+        if (this.stats.ufoKills === 1) this._unlockAchievement(ACHIEVEMENTS.UFO_HUNTER);
+        this.ufo = null;
+        this.ufoSpawnTimer = this._nextUfoInterval();
+      }
     }
 
     if ((events.shipAsteroidHit || events.shipUfoHit || events.shipUfoBulletHit) && this.ship && this.ship.alive) {

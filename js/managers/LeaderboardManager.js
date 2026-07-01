@@ -50,6 +50,10 @@ export class LeaderboardManager {
   }
 
   _save(list) {
-    this.storage.setItem(STORAGE_KEY, JSON.stringify(list));
+    try {
+      this.storage.setItem(STORAGE_KEY, JSON.stringify(list));
+    } catch {
+      // Ignore storage errors (e.g. disabled/unavailable localStorage).
+    }
   }
 }

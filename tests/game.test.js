@@ -128,3 +128,13 @@ test('non-frenzy waves do not double the score multiplier', () => {
   game._spawnWave();
   assert.equal(game.frenzy, null);
 });
+
+test('a boss mothership spawns on the boss wave interval', () => {
+  const game = makeGame();
+  game.credits = 1;
+  game.startNewGame();
+  game.wave = CONFIG.BOSS_WAVE_INTERVAL - 1;
+  game._spawnWave();
+  assert.ok(game.ufo, 'expected a boss UFO to spawn');
+  assert.equal(game.ufo.sizeKey, 'BOSS');
+});
