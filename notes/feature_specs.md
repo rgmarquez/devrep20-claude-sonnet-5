@@ -1,4 +1,4 @@
-# Progress: 16/20 complete
+# Progress: 17/20 complete
 
 ## Feature Specifications
 
@@ -18,7 +18,7 @@
 - [x] # 14 - Richer Particle Debris & Engine Trail: More varied explosion shards/colors and a continuous faint particle trail behind the ship while thrusting.
 - [x] # 15 - Daily Challenge Seed: A deterministic daily asteroid field (seeded RNG) with its own separate localStorage leaderboard, refreshing at local midnight.
 - [x] # 16 - Shield/Overheat Mechanic: Player-activated temporary shield (extra key) that drains a meter and briefly blocks one hit, recharging over time.
-- [ ] # 17 - Volatile Chain-Reaction Asteroids: Rare glowing asteroids that, when destroyed, trigger a small chain blast damaging/destroying nearby asteroids for combo bonus score.
+- [x] # 17 - Volatile Chain-Reaction Asteroids: Rare glowing asteroids that, when destroyed, trigger a small chain blast damaging/destroying nearby asteroids for combo bonus score.
 - [ ] # 18 - Daily Login Streak Reward: First play of a calendar day grants a small starting bonus (extra shield charge or credit) with a "Welcome back" banner, persisted via localStorage.
 - [ ] # 19 - Milestone Fanfare: Extra celebratory vector fireworks, sound sting, and brief freeze-flash when earning an extra life or beating the high score.
 - [ ] # 20 - Threat Radar HUD: Small corner radar showing blips/direction for off-screen UFOs and nearest large asteroid cluster, building anticipation of danger.

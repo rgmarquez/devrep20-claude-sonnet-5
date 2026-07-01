@@ -78,6 +78,9 @@ export const CONFIG = {
   SHIELD_REGEN_PER_S: 18, // energy regenerated per second while the shield is off
   SHIELD_HIT_COST: 40, // extra energy consumed to absorb one hit
   SHIELD_OVERHEAT_COOLDOWN_S: 3, // lockout after energy hits zero (overheat)
+
+  VOLATILE_ASTEROID_CHANCE: 0.12, // odds a freshly spawned wave asteroid is volatile
+  VOLATILE_CHAIN_RADIUS: 150, // px - how far a chain blast reaches to catch neighbors
 };
 
 // RGB triples matching the neon palette in RenderingSystem, used for particle bursts.

@@ -84,7 +84,15 @@ export class RenderingSystem {
   }
 
   drawAsteroids(asteroids) {
-    asteroids.forEach((a) => this.drawPolygon(a.getVertices(), PALETTE.ASTEROID[a.sizeKey] || '#bbb', true, 6));
+    asteroids.forEach((a) => {
+      if (a.volatile) {
+        // Feature 17: volatile asteroids pulse a hot orange glow to warn of their chain blast.
+        const pulse = 10 + 8 * Math.abs(Math.sin(performance.now() / 150));
+        this.drawPolygon(a.getVertices(), '#ff9100', true, pulse);
+      } else {
+        this.drawPolygon(a.getVertices(), PALETTE.ASTEROID[a.sizeKey] || '#bbb', true, 6);
+      }
+    });
   }
 
   drawBullets(bullets, color = PALETTE.BULLET) {

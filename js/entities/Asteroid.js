@@ -30,6 +30,7 @@ export class Asteroid {
     this.rotation = 0;
     this.rotationSpeed = randRange(-1, 1);
     this.vertices = generateVertices(this.radius);
+    this.volatile = false; // Feature 17: rare glowing asteroids that chain-blast nearby rocks when destroyed
   }
 
   update(dt, width, height) {

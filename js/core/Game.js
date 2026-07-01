@@ -123,12 +123,12 @@ export class Game {
     this.wave += 1;
     this.asteroids = [];
     const count = CONFIG.WAVE_START_ASTEROIDS + (this.wave - 1);
-    for (let i = 0; i < count; i++) this.asteroids.push(Asteroid.randomEdgeSpawn('LARGE', this.width, this.height));
+    for (let i = 0; i < count; i++) this.asteroids.push(this._spawnWaveAsteroid('LARGE'));
     if (this.wave >= 5) this._unlockAchievement(ACHIEVEMENTS.SURVIVOR);
 
     if (this.wave % CONFIG.FRENZY_WAVE_INTERVAL === 0) {
       for (let i = 0; i < CONFIG.FRENZY_EXTRA_ASTEROIDS; i++) {
-        this.asteroids.push(Asteroid.randomEdgeSpawn('MEDIUM', this.width, this.height));
+        this.asteroids.push(this._spawnWaveAsteroid('MEDIUM'));
       }
       this.frenzy = { timer: CONFIG.FRENZY_DURATION_S };
       this.toasts.push({ text: 'FRENZY MODE', timer: 2.5 });
@@ -137,6 +137,13 @@ export class Game {
     if (this.wave % CONFIG.BOSS_WAVE_INTERVAL === 0) {
       this._spawnBoss();
     }
+  }
+
+  /** Feature 17: freshly spawned wave asteroids have a small chance to be volatile (chain-reaction). */
+  _spawnWaveAsteroid(sizeKey) {
+    const asteroid = Asteroid.randomEdgeSpawn(sizeKey, this.width, this.height);
+    if (Math.random() < CONFIG.VOLATILE_ASTEROID_CHANCE) asteroid.volatile = true;
+    return asteroid;
   }
 
   _scoreMultiplier() {
@@ -471,6 +478,37 @@ export class Game {
     this.ufo.resetFireTimer();
   }
 
+  /**
+   * Feature 17: any volatile asteroid already marked for destruction chain-blasts nearby
+   * asteroids into the same destroyed set (which may itself cascade if a chained rock is
+   * also volatile). Returns the total bonus score earned from chained kills.
+   */
+  _expandChainReactions(destroyed, playerKills) {
+    let bonus = 0;
+    let frontier = Array.from(destroyed).filter((a) => a.volatile);
+    while (frontier.length > 0) {
+      const next = [];
+      frontier.forEach((source) => {
+        this.particles.push(...Particle.burst(source.x, source.y, 14, 0.5, [255, 145, 0]));
+        this.shake.trigger(CONFIG.SHAKE_MAGNITUDE.MEDIUM * 1.5);
+        this.asteroids.forEach((candidate) => {
+          if (destroyed.has(candidate)) return;
+          const dist = Math.hypot(candidate.x - source.x, candidate.y - source.y);
+          if (dist <= CONFIG.VOLATILE_CHAIN_RADIUS) {
+            destroyed.add(candidate);
+            playerKills.add(candidate);
+            bonus += candidate.score;
+            this.combo.registerKill();
+            if (candidate.volatile) next.push(candidate);
+          }
+        });
+      });
+      frontier = next;
+    }
+    if (bonus > 0) this.toasts.push({ text: 'CHAIN REACTION', timer: 1.5 });
+    return bonus;
+  }
+
   _resolveCollisions(events) {
     const hitBullets = new Set();
     const destroyed = new Set();
@@ -493,6 +531,9 @@ export class Game {
       destroyed.add(asteroid);
       bullet.life = 0;
     });
+
+    const chainBonus = this._expandChainReactions(destroyed, playerKills);
+    if (chainBonus > 0) this.score += chainBonus * this._scoreMultiplier();
 
     if (destroyed.size > 0) {
       const children = [];
