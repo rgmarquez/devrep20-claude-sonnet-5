@@ -72,6 +72,12 @@ export const CONFIG = {
   FRENZY_EXTRA_ASTEROIDS: 3,
 
   BOSS_WAVE_INTERVAL: 5,
+
+  SHIELD_ENERGY_MAX: 100,
+  SHIELD_DRAIN_PER_S: 34, // energy drained per second while the shield is held on
+  SHIELD_REGEN_PER_S: 18, // energy regenerated per second while the shield is off
+  SHIELD_HIT_COST: 40, // extra energy consumed to absorb one hit
+  SHIELD_OVERHEAT_COOLDOWN_S: 3, // lockout after energy hits zero (overheat)
 };
 
 // RGB triples matching the neon palette in RenderingSystem, used for particle bursts.

@@ -67,6 +67,22 @@ export class RenderingSystem {
     if (!blink) this.drawPolygon(ship.getVertices(), color, true, 10);
   }
 
+  /** Feature 16: cyan ring around the ship while the player-activated energy shield is on. */
+  drawEnergyShield(ship, shield) {
+    if (!ship.alive || !shield || !shield.active) return;
+    const { ctx } = this;
+    ctx.save();
+    ctx.strokeStyle = '#00e5ff';
+    ctx.shadowColor = '#00e5ff';
+    ctx.shadowBlur = 12;
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.5 + 0.3 * Math.sin(performance.now() / 60);
+    ctx.beginPath();
+    ctx.arc(ship.x, ship.y, ship.radius + 10, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   drawAsteroids(asteroids) {
     asteroids.forEach((a) => this.drawPolygon(a.getVertices(), PALETTE.ASTEROID[a.sizeKey] || '#bbb', true, 6));
   }
@@ -165,6 +181,22 @@ export class RenderingSystem {
     drawVectorText(this.ctx, hiText, game.width / 2 - w / 2, 16, 18, '#fff');
 
     if (game.combo && game.combo.multiplier > 1) this.drawCombo(game);
+    if (game.shield && game.state === STATES.PLAYING) this.drawShieldMeter(game);
+  }
+
+  /** Feature 16: energy bar for the player-activated shield, color signals state (ready/draining/overheated). */
+  drawShieldMeter(game) {
+    const { ctx } = this;
+    const x = 24;
+    const y = 96;
+    const barWidth = 120;
+    const color = game.shield.overheated ? '#ff1744' : game.shield.active ? '#00e5ff' : '#00b8d4';
+    ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x, y, barWidth, 8);
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, barWidth * game.shield.energyFraction, 8);
+    drawVectorText(ctx, "'B' SHIELD", x, y + 14, 12, color);
   }
 
   drawCombo(game) {
@@ -347,6 +379,7 @@ export class RenderingSystem {
     this.drawUfo(game.ufo);
     this.drawPowerUps(game.powerups);
     if (game.ship) this.drawShip(game.ship, game.getShipColor ? game.getShipColor() : PALETTE.SHIP);
+    if (game.ship) this.drawEnergyShield(game.ship, game.shield);
     if (game.ship && game.effects && game.effects.shield > 0) this.drawShieldRing(game.ship);
     this.drawParticles(game.particles);
     ctx.restore();

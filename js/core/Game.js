@@ -11,6 +11,7 @@ import { RenderingSystem } from '../systems/RenderingSystem.js';
 import { ComboSystem } from '../systems/ComboSystem.js';
 import { ShakeSystem } from '../systems/ShakeSystem.js';
 import { GrazeSystem } from '../systems/GrazeSystem.js';
+import { ShieldSystem } from '../systems/ShieldSystem.js';
 import { LeaderboardManager } from '../managers/LeaderboardManager.js';
 import { AchievementsManager, ACHIEVEMENTS } from '../managers/AchievementsManager.js';
 import { StardustManager, PERKS } from '../managers/StardustManager.js';
@@ -57,6 +58,7 @@ export class Game {
     this.frenzy = null;
     this.shake = new ShakeSystem();
     this.graze = new GrazeSystem(CONFIG.GRAZE_MARGIN_PX);
+    this.shield = new ShieldSystem();
     this.leaderboard = new LeaderboardManager();
     this.dailyLeaderboard = new LeaderboardManager(undefined, `asteroids_daily_leaderboard_v1_${getDailyDateKey()}`);
     this.isDaily = false;
@@ -114,6 +116,7 @@ export class Game {
     this.frenzy = null;
     this.powerups = [];
     this.effects = { rapidFire: 0, spreadShot: 0, shield: 0, magnet: 0 };
+    this.shield.reset();
   }
 
   _spawnWave() {
@@ -287,8 +290,10 @@ export class Game {
       if (this.input.consumePressed('KeyH') && this.ship.canHyperspace()) {
         this._hyperspace();
       }
+      this.shield.update(dt, this.input.isDown('KeyB'));
     } else {
       this._handleRespawn(dt);
+      this.shield.update(dt, false);
     }
 
     PhysicsSystem.update(this, dt);
@@ -541,7 +546,10 @@ export class Game {
 
     if ((events.shipAsteroidHit || events.shipUfoHit || events.shipUfoBulletHit) && this.ship && this.ship.alive) {
       if (events.shipUfoBulletHit) events.shipUfoBulletHit.life = 0;
-      if (this.effects.shield > 0) {
+      if (this.shield.absorbHit()) {
+        this.particles.push(...Particle.burst(this.ship.x, this.ship.y, 10, 0.3, [0, 255, 200]));
+        this.audio.playShieldBreak();
+      } else if (this.effects.shield > 0) {
         this.effects.shield = 0;
         this.particles.push(...Particle.burst(this.ship.x, this.ship.y, 12, CONFIG.PARTICLE_LIFE, [0, 229, 255]));
         this.audio.playShieldBreak();

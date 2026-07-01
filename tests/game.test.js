@@ -33,6 +33,7 @@ function makeFakeCanvas(width = 800, height = 600) {
 function makeGame() {
   const input = {
     consumePressed: () => false,
+    isDown: () => false,
     rotateDirection: 0,
     thrusting: false,
     firing: false,
