@@ -132,9 +132,11 @@ export class RenderingSystem {
       const [r, g, b] = p.color || [255, 255, 255];
       ctx.strokeStyle = `rgba(${r},${g},${b},${p.alpha.toFixed(2)})`;
       ctx.lineWidth = 2;
+      const len = p.currentLength ?? p.length ?? 4;
+      const lengthRatio = len / (p.length || len || 1);
       ctx.beginPath();
       ctx.moveTo(p.x, p.y);
-      ctx.lineTo(p.x - p.vx * 0.02, p.y - p.vy * 0.02);
+      ctx.lineTo(p.x - p.vx * 0.02 * lengthRatio, p.y - p.vy * 0.02 * lengthRatio);
       ctx.stroke();
     });
   }

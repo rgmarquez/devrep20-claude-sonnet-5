@@ -79,6 +79,12 @@ export class Ship {
     ];
   }
 
+  /** World-space point just behind the ship, used to spawn engine trail particles. */
+  getEnginePosition() {
+    const tail = vecFromAngle(this.angle + Math.PI, this.radius * 0.9);
+    return { x: this.x + tail.x, y: this.y + tail.y };
+  }
+
   /** Flame vertices, length grows with thrustTime, null when not thrusting. */
   getFlameVertices() {
     if (!this.thrusting) return null;

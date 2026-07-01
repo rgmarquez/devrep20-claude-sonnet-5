@@ -256,6 +256,7 @@ export class Game {
       if (this.input.thrusting) {
         this.ship.applyThrust(dt);
         this.audio.startThrust();
+        this._spawnEngineTrail();
       } else {
         this.ship.releaseThrust();
         this.audio.stopThrust();
@@ -384,6 +385,13 @@ export class Game {
       source.fireCooldown = baseCooldown * (this.fireCooldownMultiplier ?? 1);
       this.audio.playFire();
     }
+  }
+
+  /** Feature 14: spawns a couple of dim particles behind the ship each tick while thrusting. */
+  _spawnEngineTrail() {
+    if (this.particles.length > 400) return;
+    this.particles.push(Particle.engineTrail(this.ship.x, this.ship.y, this.ship.angle));
+    this.particles.push(Particle.engineTrail(this.ship.x, this.ship.y, this.ship.angle));
   }
 
   _hyperspace() {

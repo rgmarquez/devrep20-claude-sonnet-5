@@ -1,4 +1,4 @@
-# Progress: 13/20 complete
+# Progress: 14/20 complete
 
 ## Feature Specifications
 
@@ -15,7 +15,7 @@
 - [x] # 11 - Frenzy Mode: Every few waves, a short timed burst of double score + faster spawns + intensified audio to spike excitement.
 - [x] # 12 - Boss Mothership Wave: Every N waves, a large multi-hit "Mothership" UFO appears with a distinct attack pattern and big score payout.
 - [x] # 13 - Dynamic Adaptive Music: Layered Web Audio drone/pulse whose intensity/tempo scales with on-screen danger (asteroid count/proximity), calm in attract mode.
-- [ ] # 14 - Richer Particle Debris & Engine Trail: More varied explosion shards/colors and a continuous faint particle trail behind the ship while thrusting.
+- [x] # 14 - Richer Particle Debris & Engine Trail: More varied explosion shards/colors and a continuous faint particle trail behind the ship while thrusting.
 - [ ] # 15 - Daily Challenge Seed: A deterministic daily asteroid field (seeded RNG) with its own separate localStorage leaderboard, refreshing at local midnight.
 - [ ] # 16 - Shield/Overheat Mechanic: Player-activated temporary shield (extra key) that drains a meter and briefly blocks one hit, recharging over time.
 - [ ] # 17 - Volatile Chain-Reaction Asteroids: Rare glowing asteroids that, when destroyed, trigger a small chain blast damaging/destroying nearby asteroids for combo bonus score.
