@@ -1,0 +1,46 @@
+// Central tunable constants for the game. Nothing here depends on the DOM,
+// so this module is safe to import from unit tests.
+
+export const CONFIG = {
+  MAX_BULLETS: 10,
+  BULLET_SPEED: 640, // px/s
+  BULLET_RADIUS: 2,
+
+  SHIP_RADIUS: 14,
+  SHIP_TURN_SPEED: Math.PI * 2.2, // rad/s
+  SHIP_THRUST_ACCEL: 380, // px/s^2
+  SHIP_MAX_SPEED: 480, // px/s
+  SHIP_MAX_FLAME_TIME: 0.6, // seconds of held thrust to reach max flame length
+  RESPAWN_INVULNERABLE_TIME: 3, // seconds
+  FIRE_COOLDOWN: 0.2, // seconds between shots
+
+  STARTING_LIVES: 3,
+  EXTRA_LIFE_SCORE: 10000,
+
+  WAVE_START_ASTEROIDS: 4,
+  ASTEROID_JAGGEDNESS: 0.4,
+  ASTEROID_SIZES: {
+    LARGE: { key: 'LARGE', radius: 50, speed: 60, score: 20 },
+    MEDIUM: { key: 'MEDIUM', radius: 28, speed: 90, score: 50 },
+    SMALL: { key: 'SMALL', radius: 14, speed: 140, score: 100 },
+  },
+
+  UFO_MIN_INTERVAL_MS: 30000,
+  UFO_INTERVAL_JITTER_MS: 20000,
+  UFO_LARGE: { radius: 22, speed: 80, score: 200, fireIntervalMs: 1500 },
+  UFO_SMALL: { radius: 12, speed: 160, score: 1000, fireIntervalMs: 900 },
+  UFO_BULLET_SPEED: 420,
+
+  HYPERSPACE_DEATH_CHANCE: 0.1,
+  HYPERSPACE_COOLDOWN: 1.0,
+
+  PARTICLE_COUNT_SHIP: 16,
+  PARTICLE_COUNT_ASTEROID: 8,
+  PARTICLE_LIFE: 1.2,
+};
+
+export const STATES = Object.freeze({
+  ATTRACT: 'ATTRACT',
+  PLAYING: 'PLAYING',
+  GAME_OVER: 'GAME_OVER',
+});

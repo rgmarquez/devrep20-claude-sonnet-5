@@ -1,0 +1,11 @@
+{
+  "name": "asteroids-vector",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Vector-graphics Asteroids clone, 100% browser JavaScript with ES modules.",
+  "scripts": {
+    "start": "python3 -m http.server 8100",
+    "test": "node --test tests/*.test.js"
+  }
+}
