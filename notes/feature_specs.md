@@ -1,8 +1,8 @@
-# Progress: 0/20 complete
+# Progress: 1/20 complete
 
 ## Feature Specifications
 
-- [ ] # 1 - Neon Color Overhaul: Replace monochrome palette with vibrant per-entity neon colors (ship, asteroid tiers, bullets, UFOs) plus subtle glow via shadowBlur; keep vector-line style.
+- [x] # 1 - Neon Color Overhaul: Replace monochrome palette with vibrant per-entity neon colors (ship, asteroid tiers, bullets, UFOs) plus subtle glow via shadowBlur; keep vector-line style.
 - [ ] # 2 - Combo Multiplier Chain: Kills within a rolling ~1.2s window increase a score multiplier (x1→x8), shown as a HUD meter that decays; rewards fast sequential kills (variable reward/flow).
 - [ ] # 3 - Power-Up Drops: Asteroids/UFOs have a chance to drop a pickup (Rapid Fire, Spread Shot, Shield, Magnet); ship flies over to collect; timed buff shown in HUD.
 - [ ] # 4 - Screen Shake & Impact Juice: Brief camera-shake + white flash scaled to explosion size on asteroid/ship/UFO destruction for tactile feedback.

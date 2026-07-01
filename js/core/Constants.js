@@ -39,6 +39,16 @@ export const CONFIG = {
   PARTICLE_LIFE: 1.2,
 };
 
+// RGB triples matching the neon palette in RenderingSystem, used for particle bursts.
+export const PARTICLE_COLORS = {
+  SHIP: [0, 229, 255],
+  LARGE: [124, 77, 255],
+  MEDIUM: [0, 230, 118],
+  SMALL: [255, 64, 129],
+  UFO_LARGE: [57, 255, 20],
+  UFO_SMALL: [24, 255, 255],
+};
+
 export const STATES = Object.freeze({
   ATTRACT: 'ATTRACT',
   PLAYING: 'PLAYING',

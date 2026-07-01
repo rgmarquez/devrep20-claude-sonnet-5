@@ -1,4 +1,4 @@
-import { CONFIG, STATES } from './Constants.js';
+import { CONFIG, STATES, PARTICLE_COLORS } from './Constants.js';
 import { Ship } from '../entities/Ship.js';
 import { Asteroid } from '../entities/Asteroid.js';
 import { Bullet } from '../entities/Bullet.js';
@@ -243,7 +243,15 @@ export class Game {
     if (destroyed.size > 0) {
       const children = [];
       destroyed.forEach((asteroid) => {
-        this.particles.push(...Particle.burst(asteroid.x, asteroid.y, CONFIG.PARTICLE_COUNT_ASTEROID, CONFIG.PARTICLE_LIFE));
+        this.particles.push(
+          ...Particle.burst(
+            asteroid.x,
+            asteroid.y,
+            CONFIG.PARTICLE_COUNT_ASTEROID,
+            CONFIG.PARTICLE_LIFE,
+            PARTICLE_COLORS[asteroid.sizeKey],
+          ),
+        );
         this.audio.playExplosion(asteroid.sizeKey);
         children.push(...Asteroid.split(asteroid));
       });
@@ -253,7 +261,15 @@ export class Game {
     if (events.bulletUfoHit && this.ufo) {
       events.bulletUfoHit.life = 0;
       this.score += this.ufo.score;
-      this.particles.push(...Particle.burst(this.ufo.x, this.ufo.y, CONFIG.PARTICLE_COUNT_ASTEROID, CONFIG.PARTICLE_LIFE));
+      this.particles.push(
+        ...Particle.burst(
+          this.ufo.x,
+          this.ufo.y,
+          CONFIG.PARTICLE_COUNT_ASTEROID,
+          CONFIG.PARTICLE_LIFE,
+          PARTICLE_COLORS[this.ufo.sizeKey === 'SMALL' ? 'UFO_SMALL' : 'UFO_LARGE'],
+        ),
+      );
       this.audio.stopSaucer();
       this.ufo = null;
       this.ufoSpawnTimer = this._nextUfoInterval();
@@ -271,7 +287,9 @@ export class Game {
   _killShip() {
     if (!this.ship || !this.ship.alive) return;
     this.ship.alive = false;
-    this.particles.push(...Particle.burst(this.ship.x, this.ship.y, CONFIG.PARTICLE_COUNT_SHIP, CONFIG.PARTICLE_LIFE));
+    this.particles.push(
+      ...Particle.burst(this.ship.x, this.ship.y, CONFIG.PARTICLE_COUNT_SHIP, CONFIG.PARTICLE_LIFE, PARTICLE_COLORS.SHIP),
+    );
     this.audio.playShipExplosion();
     this.audio.stopThrust();
     this.lives -= 1;

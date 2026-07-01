@@ -14,6 +14,10 @@
         },
         "git init": true,
         "git add": true,
-        "git -c user.email=\"agent@example.com\"": true
+        "git -c user.email=\"agent@example.com\"": true,
+        "/^node --test tests/\\*\\.test\\.js 2>&1 \\| tail -20$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
     }
 }

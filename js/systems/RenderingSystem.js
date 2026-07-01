@@ -1,7 +1,23 @@
 import { drawVectorText, measureVectorText } from '../utils/VectorFont.js';
 import { STATES } from '../core/Constants.js';
 
-/** Draws every game element as monochrome vector lines on a black background. */
+// Neon palette (Feature 1): each entity type gets a bold, saturated color and
+// a soft glow, while still rendering as plain vector line strokes.
+const PALETTE = {
+  SHIP: '#00e5ff',
+  FLAME: '#ff9100',
+  BULLET: '#ffee00',
+  UFO_BULLET: '#ff1744',
+  ASTEROID: {
+    LARGE: '#7c4dff',
+    MEDIUM: '#00e676',
+    SMALL: '#ff4081',
+  },
+  UFO_LARGE: '#39ff14',
+  UFO_SMALL: '#18ffff',
+};
+
+/** Draws every game element as colorful, glowing vector lines on a black background. */
 export class RenderingSystem {
   constructor(ctx) {
     this.ctx = ctx;
@@ -13,15 +29,18 @@ export class RenderingSystem {
     ctx.fillRect(0, 0, width, height);
   }
 
-  drawPolygon(points, color = '#fff', close = true) {
+  drawPolygon(points, color = '#fff', close = true, glow = 8) {
     if (!points || points.length === 0) return;
     const { ctx } = this;
     ctx.strokeStyle = color;
     ctx.lineWidth = 2;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = glow;
     ctx.beginPath();
     points.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
     if (close) ctx.closePath();
     ctx.stroke();
+    ctx.shadowBlur = 0;
   }
 
   drawCircleOutline(x, y, radius, color = '#0f0') {
@@ -43,29 +62,32 @@ export class RenderingSystem {
   drawShip(ship) {
     if (!ship.alive) return;
     const flame = ship.getFlameVertices();
-    if (flame) this.drawPolygon(flame, '#ff9800', false);
+    if (flame) this.drawPolygon(flame, PALETTE.FLAME, false, 14);
     const blink = ship.isInvulnerable && Math.floor(performance.now() / 100) % 2 === 0;
-    if (!blink) this.drawPolygon(ship.getVertices(), '#fff');
+    if (!blink) this.drawPolygon(ship.getVertices(), PALETTE.SHIP, true, 10);
   }
 
   drawAsteroids(asteroids) {
-    asteroids.forEach((a) => this.drawPolygon(a.getVertices(), '#bbb'));
+    asteroids.forEach((a) => this.drawPolygon(a.getVertices(), PALETTE.ASTEROID[a.sizeKey] || '#bbb', true, 6));
   }
 
-  drawBullets(bullets, color = '#fff') {
+  drawBullets(bullets, color = PALETTE.BULLET) {
     const { ctx } = this;
     ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 8;
     bullets.forEach((b) => {
       ctx.beginPath();
       ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
       ctx.fill();
     });
+    ctx.shadowBlur = 0;
   }
 
   drawUfo(ufo) {
     if (!ufo) return;
     const r = ufo.radius;
-    const color = ufo.sizeKey === 'SMALL' ? '#0ff' : '#0f0';
+    const color = ufo.sizeKey === 'SMALL' ? PALETTE.UFO_SMALL : PALETTE.UFO_LARGE;
     this.drawPolygon(
       [
         { x: ufo.x - r, y: ufo.y },
@@ -76,6 +98,8 @@ export class RenderingSystem {
         { x: ufo.x - r * 0.4, y: ufo.y + r * 0.6 },
       ],
       color,
+      true,
+      10,
     );
     this.drawPolygon(
       [
@@ -84,13 +108,15 @@ export class RenderingSystem {
       ],
       color,
       false,
+      10,
     );
   }
 
   drawParticles(particles) {
     const { ctx } = this;
     particles.forEach((p) => {
-      ctx.strokeStyle = `rgba(255,255,255,${p.alpha.toFixed(2)})`;
+      const [r, g, b] = p.color || [255, 255, 255];
+      ctx.strokeStyle = `rgba(${r},${g},${b},${p.alpha.toFixed(2)})`;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(p.x, p.y);
@@ -108,7 +134,7 @@ export class RenderingSystem {
           { x: ox - 6, y: y + 8 },
           { x: ox + 6, y: y + 8 },
         ],
-        '#fff',
+        PALETTE.SHIP,
       );
     }
   }
@@ -157,8 +183,8 @@ export class RenderingSystem {
     this.clear(game.width, game.height);
     this.drawPlayfieldBorder(game.width, game.height);
     this.drawAsteroids(game.asteroids);
-    this.drawBullets(game.bullets, '#fff');
-    this.drawBullets(game.ufoBullets, '#f66');
+    this.drawBullets(game.bullets, PALETTE.BULLET);
+    this.drawBullets(game.ufoBullets, PALETTE.UFO_BULLET);
     this.drawUfo(game.ufo);
     if (game.ship) this.drawShip(game.ship);
     this.drawParticles(game.particles);
