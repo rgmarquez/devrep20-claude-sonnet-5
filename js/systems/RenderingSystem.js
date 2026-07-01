@@ -267,6 +267,12 @@ export class RenderingSystem {
     });
   }
 
+  drawWaveRecap(game) {
+    const { wave, bonus } = game.waveRecap;
+    this.drawCenteredText('WAVE ' + wave + ' CLEAR', game.height / 2 - 30, 30, '#0f0', game.width);
+    this.drawCenteredText('BONUS ' + bonus, game.height / 2 + 20, 22, '#ffee00', game.width);
+  }
+
   drawDebugOverlay(game, fps) {
     const { ctx } = this;
     ctx.fillStyle = '#0f0';
@@ -306,6 +312,7 @@ export class RenderingSystem {
     this.drawHUD(game);
     if (game.effects) this.drawActiveEffects(game);
     if (game.toasts) this.drawToasts(game);
+    if (game.waveRecap) this.drawWaveRecap(game);
 
     if (game.state === STATES.ATTRACT) {
       this.drawAttractMessages(game);

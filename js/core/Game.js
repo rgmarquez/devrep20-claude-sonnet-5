@@ -52,6 +52,7 @@ export class Game {
     this.achievements = new AchievementsManager();
     this.toasts = [];
     this.stats = { asteroidKills: 0, ufoKills: 0, powerupsCollected: 0 };
+    this.waveRecap = null;
     this.nameEntry = null;
     this.powerups = [];
     this.effects = { rapidFire: 0, spreadShot: 0, shield: 0, magnet: 0 };
@@ -85,6 +86,7 @@ export class Game {
     this._spawnWave();
     this.state = STATES.PLAYING;
     this.combo.reset();
+    this.waveRecap = null;
     this.powerups = [];
     this.effects = { rapidFire: 0, spreadShot: 0, shield: 0, magnet: 0 };
   }
@@ -224,7 +226,17 @@ export class Game {
 
     this._updatePowerUps(dt);
 
-    if (this.asteroids.length === 0 && !this.ufo) this._spawnWave();
+    if (this.waveRecap) {
+      this.waveRecap.timer -= dt;
+      if (this.waveRecap.timer <= 0) {
+        this.waveRecap = null;
+        this._spawnWave();
+      }
+    } else if (this.asteroids.length === 0 && !this.ufo) {
+      const bonus = this.wave * CONFIG.WAVE_CLEAR_BONUS_PER_WAVE;
+      this.score += bonus;
+      this.waveRecap = { timer: CONFIG.WAVE_CLEAR_RECAP_S, wave: this.wave, bonus };
+    }
 
     if (this.score >= (this.extraLivesAwarded + 1) * CONFIG.EXTRA_LIFE_SCORE) {
       this.lives += 1;

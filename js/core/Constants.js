@@ -57,6 +57,9 @@ export const CONFIG = {
     UFO_SMALL: 5,
   },
   FLASH_DURATION_S: 0.12,
+
+  WAVE_CLEAR_RECAP_S: 2.5,
+  WAVE_CLEAR_BONUS_PER_WAVE: 100,
 };
 
 // RGB triples matching the neon palette in RenderingSystem, used for particle bursts.
