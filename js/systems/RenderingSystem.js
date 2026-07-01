@@ -245,6 +245,10 @@ export class RenderingSystem {
 
   render(game, fps) {
     this.clear(game.width, game.height);
+    const { ctx } = this;
+    const offset = game.shake ? game.shake.getOffset() : { x: 0, y: 0 };
+    ctx.save();
+    ctx.translate(offset.x, offset.y);
     this.drawPlayfieldBorder(game.width, game.height);
     this.drawAsteroids(game.asteroids);
     this.drawBullets(game.bullets, PALETTE.BULLET);
@@ -254,6 +258,13 @@ export class RenderingSystem {
     if (game.ship) this.drawShip(game.ship);
     if (game.ship && game.effects && game.effects.shield > 0) this.drawShieldRing(game.ship);
     this.drawParticles(game.particles);
+    ctx.restore();
+
+    if (game.shake && game.shake.flashAlpha > 0) {
+      ctx.fillStyle = `rgba(255,255,255,${game.shake.flashAlpha.toFixed(2)})`;
+      ctx.fillRect(0, 0, game.width, game.height);
+    }
+
     this.drawHUD(game);
     if (game.effects) this.drawActiveEffects(game);
 

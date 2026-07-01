@@ -9,6 +9,7 @@ import { PhysicsSystem } from '../systems/PhysicsSystem.js';
 import { CollisionSystem } from '../systems/CollisionSystem.js';
 import { RenderingSystem } from '../systems/RenderingSystem.js';
 import { ComboSystem } from '../systems/ComboSystem.js';
+import { ShakeSystem } from '../systems/ShakeSystem.js';
 import { randRange, circlesOverlap, distance } from '../utils/math.js';
 
 /** Top-level orchestrator: owns state machine, entity lists, and game rules. */
@@ -44,6 +45,7 @@ export class Game {
     this.debug = false;
     this.stepMode = false;
     this.combo = new ComboSystem();
+    this.shake = new ShakeSystem();
     this.powerups = [];
     this.effects = { rapidFire: 0, spreadShot: 0, shield: 0, magnet: 0 };
 
@@ -155,6 +157,7 @@ export class Game {
 
     PhysicsSystem.update(this, dt);
     this.combo.update(dt);
+    this.shake.update(dt);
 
     this.ufoSpawnTimer -= dt * 1000;
     if (!this.ufo && this.ufoSpawnTimer <= 0) this._spawnUfo();
@@ -312,6 +315,7 @@ export class Game {
         );
         this.audio.playExplosion(asteroid.sizeKey);
         children.push(...Asteroid.split(asteroid));
+        this.shake.trigger(CONFIG.SHAKE_MAGNITUDE[asteroid.sizeKey]);
         if (playerKills.has(asteroid)) this._maybeDropPowerUp(asteroid.x, asteroid.y);
       });
       this.asteroids = this.asteroids.filter((a) => !destroyed.has(a)).concat(children);
@@ -321,6 +325,7 @@ export class Game {
       events.bulletUfoHit.life = 0;
       this.score += this.ufo.score * this.combo.multiplier;
       this.combo.registerKill();
+      const wasSmallUfo = this.ufo.sizeKey === 'SMALL';
       this.particles.push(
         ...Particle.burst(
           this.ufo.x,
@@ -333,6 +338,7 @@ export class Game {
       this.audio.stopSaucer();
       this.ufo = null;
       this.ufoSpawnTimer = this._nextUfoInterval();
+      this.shake.trigger(CONFIG.SHAKE_MAGNITUDE[wasSmallUfo ? 'UFO_SMALL' : 'UFO_LARGE']);
       this._maybeDropPowerUp(events.bulletUfoHit.x, events.bulletUfoHit.y);
     }
 
@@ -359,6 +365,7 @@ export class Game {
     );
     this.audio.playShipExplosion();
     this.audio.stopThrust();
+    this.shake.trigger(CONFIG.SHAKE_MAGNITUDE.SHIP);
     this.lives -= 1;
     if (this.lives <= 0) this._gameOver();
     else this.respawnTimer = 2;

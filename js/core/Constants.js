@@ -46,6 +46,17 @@ export const CONFIG = {
   POWER_UP_EFFECT_DURATION_S: 8,
   POWER_UP_SHIELD_DURATION_S: 10,
   POWER_UP_MAGNET_RANGE: 260,
+
+  SHAKE_DURATION_S: 0.25,
+  SHAKE_MAGNITUDE: {
+    LARGE: 9,
+    MEDIUM: 5,
+    SMALL: 2,
+    SHIP: 14,
+    UFO_LARGE: 7,
+    UFO_SMALL: 5,
+  },
+  FLASH_DURATION_S: 0.12,
 };
 
 // RGB triples matching the neon palette in RenderingSystem, used for particle bursts.
