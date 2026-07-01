@@ -189,8 +189,9 @@ export class RenderingSystem {
   drawAttractMessages(game) {
     this.drawCenteredText("INSERT COIN 'C'", game.height / 2 - 40, 28, '#ff0', game.width);
     this.drawCenteredText("PRESS '1'", game.height / 2 + 10, 28, '#0ff', game.width);
+    this.drawCenteredText("PRESS 'D' DAILY CHALLENGE", game.height / 2 + 50, 16, '#ff9100', game.width);
     if (game.credits > 0) {
-      this.drawCenteredText('CREDITS ' + game.credits, game.height / 2 + 60, 20, '#fff', game.width);
+      this.drawCenteredText('CREDITS ' + game.credits, game.height / 2 + 90, 20, '#fff', game.width);
     }
   }
 
@@ -219,6 +220,13 @@ export class RenderingSystem {
     if (!game.skins) return;
     const color = game.getShipColor();
     this.drawCenteredText('K SHIP COLOR', game.height - 150, 14, color, game.width);
+  }
+
+  drawDailyChallengeBest(game) {
+    if (!game.dailyLeaderboard) return;
+    const top = game.dailyLeaderboard.getTop(1)[0];
+    if (!top) return;
+    this.drawCenteredText(`DAILY BEST ${top.initials} ${Math.round(top.score)}`, game.height - 170, 14, '#ff9100', game.width);
   }
 
   drawGameOverMessage(game) {
@@ -359,6 +367,7 @@ export class RenderingSystem {
       this.drawLeaderboard(game);
       this.drawStardustShop(game);
       this.drawSkinSelector(game);
+      this.drawDailyChallengeBest(game);
     }
     if (game.state === STATES.GAME_OVER) this.drawGameOverMessage(game);
     if (game.state === STATES.ENTER_NAME) this.drawNameEntry(game);

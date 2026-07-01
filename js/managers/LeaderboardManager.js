@@ -14,10 +14,11 @@ class MemoryStorage {
   }
 }
 
-/** Persists and ranks the top-10 local high scores (Feature 5). */
+/** Persists and ranks the top-10 local high scores (Feature 5; also reused per-date for Feature 15's daily leaderboard). */
 export class LeaderboardManager {
-  constructor(storage = typeof localStorage !== 'undefined' ? localStorage : new MemoryStorage()) {
+  constructor(storage = typeof localStorage !== 'undefined' ? localStorage : new MemoryStorage(), storageKey = STORAGE_KEY) {
     this.storage = storage;
+    this.storageKey = storageKey;
   }
 
   getTop(n = MAX_ENTRIES) {
@@ -41,7 +42,7 @@ export class LeaderboardManager {
 
   _load() {
     try {
-      const raw = this.storage.getItem(STORAGE_KEY);
+      const raw = this.storage.getItem(this.storageKey);
       const parsed = raw ? JSON.parse(raw) : [];
       return Array.isArray(parsed) ? parsed : [];
     } catch {
@@ -51,7 +52,7 @@ export class LeaderboardManager {
 
   _save(list) {
     try {
-      this.storage.setItem(STORAGE_KEY, JSON.stringify(list));
+      this.storage.setItem(this.storageKey, JSON.stringify(list));
     } catch {
       // Ignore storage errors (e.g. disabled/unavailable localStorage).
     }

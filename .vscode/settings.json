@@ -30,6 +30,10 @@
         "/^node --test tests/\\*\\.test\\.js 2>&1 \\| tail -40$/": {
             "approve": true,
             "matchCommandLine": true
+        },
+        "/^grep -n \"\\^# Progress\\\\\\|# 15 -\" notes/feature_specs\\.md && node --test tests/\\*\\.test\\.js 2>&1 \\| tail -8$/": {
+            "approve": true,
+            "matchCommandLine": true
         }
     }
 }

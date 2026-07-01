@@ -18,6 +18,7 @@ import { SkinManager } from '../managers/SkinManager.js';
 import { SHIP_SKINS, getUnlockedSkins, getSkinById } from '../entities/ShipSkins.js';
 import { randRange, circlesOverlap, distance } from '../utils/math.js';
 import { computeDangerLevel, pulseIntervalMs } from '../utils/danger.js';
+import { mulberry32, getDailyDateKey, seedFromDateKey, withSeededRandom } from '../utils/seededRandom.js';
 
 /** Top-level orchestrator: owns state machine, entity lists, and game rules. */
 export class Game {
@@ -57,6 +58,8 @@ export class Game {
     this.shake = new ShakeSystem();
     this.graze = new GrazeSystem(CONFIG.GRAZE_MARGIN_PX);
     this.leaderboard = new LeaderboardManager();
+    this.dailyLeaderboard = new LeaderboardManager(undefined, `asteroids_daily_leaderboard_v1_${getDailyDateKey()}`);
+    this.isDaily = false;
     this.achievements = new AchievementsManager();
     this.stardust = new StardustManager();
     this.skins = new SkinManager();
@@ -80,7 +83,7 @@ export class Game {
     for (let i = 0; i < 6; i++) this.asteroids.push(Asteroid.randomEdgeSpawn('LARGE', this.width, this.height));
   }
 
-  startNewGame() {
+  startNewGame(daily = false) {
     if (this.credits <= 0) return;
     this.credits -= 1;
     this.score = 0;
@@ -95,7 +98,16 @@ export class Game {
     this.ufoSpawnTimer = this._nextUfoInterval();
     this.respawnTimer = undefined;
     this.ship = new Ship(this.width / 2, this.height / 2);
-    this._spawnWave();
+    this.isDaily = daily;
+    if (daily) {
+      const dateKey = getDailyDateKey();
+      this.dailyLeaderboard = new LeaderboardManager(undefined, `asteroids_daily_leaderboard_v1_${dateKey}`);
+      const rng = mulberry32(seedFromDateKey(dateKey));
+      withSeededRandom(rng, () => this._spawnWave());
+      this.toasts.push({ text: 'DAILY CHALLENGE', timer: 2.5 });
+    } else {
+      this._spawnWave();
+    }
     this.state = STATES.PLAYING;
     this.combo.reset();
     this.waveRecap = null;
@@ -187,6 +199,9 @@ export class Game {
     if (this.input.consumePressed('Digit1') && (this.state === STATES.ATTRACT || this.state === STATES.GAME_OVER)) {
       this.startNewGame();
     }
+    if (this.input.consumePressed('KeyD') && (this.state === STATES.ATTRACT || this.state === STATES.GAME_OVER)) {
+      this.startNewGame(true);
+    }
   }
 
   _updateAttract(dt) {
@@ -206,6 +221,11 @@ export class Game {
     return unlocked.some((s) => s.id === skin.id) ? skin.color : SHIP_SKINS[0].color;
   }
 
+  /** Feature 15: routes score submission to the daily leaderboard while a daily challenge run is active. */
+  _activeLeaderboard() {
+    return this.isDaily ? this.dailyLeaderboard : this.leaderboard;
+  }
+
   _updateEnterName() {
     const entry = this.nameEntry;
     if (!entry) return;
@@ -221,7 +241,7 @@ export class Game {
       if (entry.slot < 2) {
         entry.slot += 1;
       } else {
-        this.leaderboard.submit(entry.initials.join(''), Math.round(this.score));
+        this._activeLeaderboard().submit(entry.initials.join(''), Math.round(this.score));
         this.nameEntry = null;
         this.state = STATES.ATTRACT;
         this.ship = null;
@@ -551,7 +571,7 @@ export class Game {
   _gameOver() {
     const earned = Math.floor(this.score / 50) + this.wave * 5;
     this.stardust.earn(earned);
-    if (this.leaderboard.qualifies(Math.round(this.score))) {
+    if (this._activeLeaderboard().qualifies(Math.round(this.score))) {
       this.state = STATES.ENTER_NAME;
       this.nameEntry = { initials: ['A', 'A', 'A'], slot: 0 };
     } else {
