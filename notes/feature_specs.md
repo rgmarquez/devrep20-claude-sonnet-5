@@ -1,4 +1,4 @@
-# Progress: 9/20 complete
+# Progress: 10/20 complete
 
 ## Feature Specifications
 
@@ -11,7 +11,7 @@
 - [x] # 7 - Wave Clear Recap Screen: Between waves, pause briefly to show score gained, wave bonus, and (later) upgrade choice, so pacing breaks happen at natural boundaries.
 - [x] # 8 - Stardust Meta-Currency: Earn currency per run based on score/waves; spend between runs (attract/game-over screen) on small permanent perks (extra starting life, faster fire cooldown).
 - [x] # 9 - Ship Skins/Unlockables: Cosmetic ship outlines/colors unlock at score or achievement milestones; selectable from attract mode.
-- [ ] # 10 - Near-Miss Graze Bonus: Award bonus points + a distinct sting/flash when a bullet or asteroid passes very close to the ship without hitting, rewarding risky flying.
+- [x] # 10 - Near-Miss Graze Bonus: Award bonus points + a distinct sting/flash when a bullet or asteroid passes very close to the ship without hitting, rewarding risky flying.
 - [ ] # 11 - Frenzy Mode: Every few waves, a short timed burst of double score + faster spawns + intensified audio to spike excitement.
 - [ ] # 12 - Boss Mothership Wave: Every N waves, a large multi-hit "Mothership" UFO appears with a distinct attack pattern and big score payout.
 - [ ] # 13 - Dynamic Adaptive Music: Layered Web Audio drone/pulse whose intensity/tempo scales with on-screen danger (asteroid count/proximity), calm in attract mode.

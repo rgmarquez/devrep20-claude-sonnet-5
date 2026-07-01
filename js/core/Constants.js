@@ -60,6 +60,9 @@ export const CONFIG = {
 
   WAVE_CLEAR_RECAP_S: 2.5,
   WAVE_CLEAR_BONUS_PER_WAVE: 100,
+
+  GRAZE_MARGIN_PX: 16,
+  GRAZE_BONUS: 25,
 };
 
 // RGB triples matching the neon palette in RenderingSystem, used for particle bursts.

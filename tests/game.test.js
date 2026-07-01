@@ -50,6 +50,7 @@ function makeGame() {
     playExtraLife() {},
     playPowerUp() {},
     playShieldBreak() {},
+    playGraze() {},
   };
   const ui = { updateTitle() {} };
   return new Game(makeFakeCanvas(), input, audio, ui);

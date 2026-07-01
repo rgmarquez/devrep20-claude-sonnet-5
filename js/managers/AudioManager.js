@@ -70,6 +70,10 @@ export class AudioManager {
     this._blip(320, 0.25, 'triangle', 0.4);
   }
 
+  playGraze() {
+    this._blip(1600, 0.05, 'sine', 0.25);
+  }
+
   startThrust() {
     this._ensure();
     if (this.thrustOsc) return;

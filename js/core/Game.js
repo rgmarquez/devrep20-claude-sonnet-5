@@ -10,6 +10,7 @@ import { CollisionSystem } from '../systems/CollisionSystem.js';
 import { RenderingSystem } from '../systems/RenderingSystem.js';
 import { ComboSystem } from '../systems/ComboSystem.js';
 import { ShakeSystem } from '../systems/ShakeSystem.js';
+import { GrazeSystem } from '../systems/GrazeSystem.js';
 import { LeaderboardManager } from '../managers/LeaderboardManager.js';
 import { AchievementsManager, ACHIEVEMENTS } from '../managers/AchievementsManager.js';
 import { StardustManager, PERKS } from '../managers/StardustManager.js';
@@ -52,6 +53,7 @@ export class Game {
     this.fireCooldownMultiplier = 1;
     this.combo = new ComboSystem();
     this.shake = new ShakeSystem();
+    this.graze = new GrazeSystem(CONFIG.GRAZE_MARGIN_PX);
     this.leaderboard = new LeaderboardManager();
     this.achievements = new AchievementsManager();
     this.stardust = new StardustManager();
@@ -249,6 +251,8 @@ export class Game {
 
     this._resolveCollisions(CollisionSystem.detect(this));
 
+    this._updateGraze();
+
     this._updatePowerUps(dt);
 
     if (this.waveRecap) {
@@ -267,6 +271,17 @@ export class Game {
       this.lives += 1;
       this.extraLivesAwarded += 1;
       this.audio.playExtraLife();
+    }
+  }
+
+  _updateGraze() {
+    if (!this.ship || !this.ship.alive || this.ship.isInvulnerable) return;
+    const hazards = [...this.asteroids, ...this.ufoBullets];
+    const grazed = this.graze.detect(this.ship, hazards);
+    if (grazed.length > 0) {
+      this.score += CONFIG.GRAZE_BONUS * grazed.length;
+      this.shake.trigger(3);
+      this.audio.playGraze();
     }
   }
 
