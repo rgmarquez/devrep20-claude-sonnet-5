@@ -59,12 +59,12 @@ export class RenderingSystem {
     ctx.strokeRect(1, 1, width - 2, height - 2);
   }
 
-  drawShip(ship) {
+  drawShip(ship, color = PALETTE.SHIP) {
     if (!ship.alive) return;
     const flame = ship.getFlameVertices();
     if (flame) this.drawPolygon(flame, PALETTE.FLAME, false, 14);
     const blink = ship.isInvulnerable && Math.floor(performance.now() / 100) % 2 === 0;
-    if (!blink) this.drawPolygon(ship.getVertices(), PALETTE.SHIP, true, 10);
+    if (!blink) this.drawPolygon(ship.getVertices(), color, true, 10);
   }
 
   drawAsteroids(asteroids) {
@@ -125,7 +125,7 @@ export class RenderingSystem {
     });
   }
 
-  drawLivesIcons(lives, x, y) {
+  drawLivesIcons(lives, x, y, color = PALETTE.SHIP) {
     for (let i = 0; i < lives; i++) {
       const ox = x + i * 24;
       this.drawPolygon(
@@ -134,14 +134,15 @@ export class RenderingSystem {
           { x: ox - 6, y: y + 8 },
           { x: ox + 6, y: y + 8 },
         ],
-        PALETTE.SHIP,
+        color,
       );
     }
   }
 
   drawHUD(game) {
     drawVectorText(this.ctx, String(Math.round(game.score)), 20, 16, 22, '#fff');
-    this.drawLivesIcons(game.lives, 24, 60);
+    const shipColor = game.getShipColor ? game.getShipColor() : PALETTE.SHIP;
+    this.drawLivesIcons(game.lives, 24, 60, shipColor);
 
     const hiText = 'HIGH ' + String(Math.round(game.highScore));
     const w = measureVectorText(hiText, 18);
@@ -196,6 +197,12 @@ export class RenderingSystem {
     const fireLevel = game.stardust.getLevel('FASTER_FIRE');
     this.drawCenteredText(`E EXTRA LIFE LV ${lifeLevel}`, y + 26, 14, '#0ff', game.width);
     this.drawCenteredText(`F FASTER FIRE LV ${fireLevel}`, y + 48, 14, '#0ff', game.width);
+  }
+
+  drawSkinSelector(game) {
+    if (!game.skins) return;
+    const color = game.getShipColor();
+    this.drawCenteredText('K SHIP COLOR', game.height - 150, 14, color, game.width);
   }
 
   drawGameOverMessage(game) {
@@ -309,7 +316,7 @@ export class RenderingSystem {
     this.drawBullets(game.ufoBullets, PALETTE.UFO_BULLET);
     this.drawUfo(game.ufo);
     this.drawPowerUps(game.powerups);
-    if (game.ship) this.drawShip(game.ship);
+    if (game.ship) this.drawShip(game.ship, game.getShipColor ? game.getShipColor() : PALETTE.SHIP);
     if (game.ship && game.effects && game.effects.shield > 0) this.drawShieldRing(game.ship);
     this.drawParticles(game.particles);
     ctx.restore();
@@ -328,6 +335,7 @@ export class RenderingSystem {
       this.drawAttractMessages(game);
       this.drawLeaderboard(game);
       this.drawStardustShop(game);
+      this.drawSkinSelector(game);
     }
     if (game.state === STATES.GAME_OVER) this.drawGameOverMessage(game);
     if (game.state === STATES.ENTER_NAME) this.drawNameEntry(game);

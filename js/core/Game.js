@@ -13,6 +13,8 @@ import { ShakeSystem } from '../systems/ShakeSystem.js';
 import { LeaderboardManager } from '../managers/LeaderboardManager.js';
 import { AchievementsManager, ACHIEVEMENTS } from '../managers/AchievementsManager.js';
 import { StardustManager, PERKS } from '../managers/StardustManager.js';
+import { SkinManager } from '../managers/SkinManager.js';
+import { SHIP_SKINS, getUnlockedSkins, getSkinById } from '../entities/ShipSkins.js';
 import { randRange, circlesOverlap, distance } from '../utils/math.js';
 
 /** Top-level orchestrator: owns state machine, entity lists, and game rules. */
@@ -53,6 +55,7 @@ export class Game {
     this.leaderboard = new LeaderboardManager();
     this.achievements = new AchievementsManager();
     this.stardust = new StardustManager();
+    this.skins = new SkinManager();
     this.toasts = [];
     this.stats = { asteroidKills: 0, ufoKills: 0, powerupsCollected: 0 };
     this.waveRecap = null;
@@ -137,6 +140,7 @@ export class Game {
     if (this.state === STATES.ATTRACT) {
       if (this.input.consumePressed('KeyE')) this.stardust.purchase(PERKS.EXTRA_LIFE);
       if (this.input.consumePressed('KeyF')) this.stardust.purchase(PERKS.FASTER_FIRE);
+      if (this.input.consumePressed('KeyK')) this._cycleSkin();
     }
     if (this.input.consumePressed('Digit1') && (this.state === STATES.ATTRACT || this.state === STATES.GAME_OVER)) {
       this.startNewGame();
@@ -145,6 +149,19 @@ export class Game {
 
   _updateAttract(dt) {
     this.asteroids.forEach((a) => a.update(dt, this.width, this.height));
+  }
+
+  _cycleSkin() {
+    const unlocked = getUnlockedSkins(this);
+    const currentIndex = unlocked.findIndex((s) => s.id === this.skins.selectedId);
+    const next = unlocked[(currentIndex + 1 + unlocked.length) % unlocked.length];
+    this.skins.select(next.id);
+  }
+
+  getShipColor() {
+    const unlocked = getUnlockedSkins(this);
+    const skin = getSkinById(this.skins.selectedId);
+    return unlocked.some((s) => s.id === skin.id) ? skin.color : SHIP_SKINS[0].color;
   }
 
   _updateEnterName() {
