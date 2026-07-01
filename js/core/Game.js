@@ -11,6 +11,7 @@ import { RenderingSystem } from '../systems/RenderingSystem.js';
 import { ComboSystem } from '../systems/ComboSystem.js';
 import { ShakeSystem } from '../systems/ShakeSystem.js';
 import { LeaderboardManager } from '../managers/LeaderboardManager.js';
+import { AchievementsManager, ACHIEVEMENTS } from '../managers/AchievementsManager.js';
 import { randRange, circlesOverlap, distance } from '../utils/math.js';
 
 /** Top-level orchestrator: owns state machine, entity lists, and game rules. */
@@ -48,6 +49,9 @@ export class Game {
     this.combo = new ComboSystem();
     this.shake = new ShakeSystem();
     this.leaderboard = new LeaderboardManager();
+    this.achievements = new AchievementsManager();
+    this.toasts = [];
+    this.stats = { asteroidKills: 0, ufoKills: 0, powerupsCollected: 0 };
     this.nameEntry = null;
     this.powerups = [];
     this.effects = { rapidFire: 0, spreadShot: 0, shield: 0, magnet: 0 };
@@ -90,6 +94,13 @@ export class Game {
     this.asteroids = [];
     const count = CONFIG.WAVE_START_ASTEROIDS + (this.wave - 1);
     for (let i = 0; i < count; i++) this.asteroids.push(Asteroid.randomEdgeSpawn('LARGE', this.width, this.height));
+    if (this.wave >= 5) this._unlockAchievement(ACHIEVEMENTS.SURVIVOR);
+  }
+
+  _unlockAchievement(achievement) {
+    if (this.achievements.unlock(achievement.id)) {
+      this.toasts.push({ text: 'ACHIEVEMENT ' + achievement.label, timer: 3 });
+    }
   }
 
   // --- Main frame entry point -------------------------------------------------
@@ -193,6 +204,8 @@ export class Game {
     PhysicsSystem.update(this, dt);
     this.combo.update(dt);
     this.shake.update(dt);
+    this.toasts.forEach((t) => (t.timer -= dt));
+    this.toasts = this.toasts.filter((t) => t.timer > 0);
 
     this.ufoSpawnTimer -= dt * 1000;
     if (!this.ufo && this.ufoSpawnTimer <= 0) this._spawnUfo();
@@ -251,6 +264,8 @@ export class Game {
     else if (type === POWER_UP_TYPES.SHIELD) this.effects.shield = CONFIG.POWER_UP_SHIELD_DURATION_S;
     else if (type === POWER_UP_TYPES.MAGNET) this.effects.magnet = CONFIG.POWER_UP_EFFECT_DURATION_S;
     this.audio.playPowerUp();
+    this.stats.powerupsCollected += 1;
+    if (this.stats.powerupsCollected >= 10) this._unlockAchievement(ACHIEVEMENTS.COLLECTOR);
   }
 
   _maybeDropPowerUp(x, y) {
@@ -327,6 +342,7 @@ export class Game {
       bullet.life = 0;
       this.score += asteroid.score * this.combo.multiplier;
       this.combo.registerKill();
+      if (this.combo.multiplier >= CONFIG.COMBO_MAX_MULTIPLIER) this._unlockAchievement(ACHIEVEMENTS.SHARPSHOOTER);
     });
 
     events.ufoBulletAsteroidHits.forEach(({ bullet, asteroid }) => {
@@ -353,6 +369,10 @@ export class Game {
         this.shake.trigger(CONFIG.SHAKE_MAGNITUDE[asteroid.sizeKey]);
         if (playerKills.has(asteroid)) this._maybeDropPowerUp(asteroid.x, asteroid.y);
       });
+      this.stats.asteroidKills += playerKills.size;
+      if (playerKills.size > 0 && this.stats.asteroidKills === playerKills.size) {
+        this._unlockAchievement(ACHIEVEMENTS.FIRST_BLOOD);
+      }
       this.asteroids = this.asteroids.filter((a) => !destroyed.has(a)).concat(children);
     }
 
@@ -375,6 +395,8 @@ export class Game {
       this.ufoSpawnTimer = this._nextUfoInterval();
       this.shake.trigger(CONFIG.SHAKE_MAGNITUDE[wasSmallUfo ? 'UFO_SMALL' : 'UFO_LARGE']);
       this._maybeDropPowerUp(events.bulletUfoHit.x, events.bulletUfoHit.y);
+      this.stats.ufoKills += 1;
+      if (this.stats.ufoKills === 1) this._unlockAchievement(ACHIEVEMENTS.UFO_HUNTER);
     }
 
     if ((events.shipAsteroidHit || events.shipUfoHit || events.shipUfoBulletHit) && this.ship && this.ship.alive) {

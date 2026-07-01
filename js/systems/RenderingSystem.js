@@ -260,6 +260,13 @@ export class RenderingSystem {
     });
   }
 
+  drawToasts(game) {
+    game.toasts.forEach((toast, i) => {
+      const alpha = Math.min(1, toast.timer);
+      this.drawCenteredText(toast.text, 100 + i * 26, 18, `rgba(255,238,0,${alpha.toFixed(2)})`, game.width);
+    });
+  }
+
   drawDebugOverlay(game, fps) {
     const { ctx } = this;
     ctx.fillStyle = '#0f0';
@@ -298,6 +305,7 @@ export class RenderingSystem {
 
     this.drawHUD(game);
     if (game.effects) this.drawActiveEffects(game);
+    if (game.toasts) this.drawToasts(game);
 
     if (game.state === STATES.ATTRACT) {
       this.drawAttractMessages(game);
