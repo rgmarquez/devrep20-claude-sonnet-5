@@ -17,6 +17,7 @@ import { StardustManager, PERKS } from '../managers/StardustManager.js';
 import { SkinManager } from '../managers/SkinManager.js';
 import { SHIP_SKINS, getUnlockedSkins, getSkinById } from '../entities/ShipSkins.js';
 import { randRange, circlesOverlap, distance } from '../utils/math.js';
+import { computeDangerLevel, pulseIntervalMs } from '../utils/danger.js';
 
 /** Top-level orchestrator: owns state machine, entity lists, and game rules. */
 export class Game {
@@ -65,6 +66,7 @@ export class Game {
     this.nameEntry = null;
     this.powerups = [];
     this.effects = { rapidFire: 0, spreadShot: 0, shield: 0, magnet: 0 };
+    this.musicPulseTimer = 0;
 
     this._spawnAttractAsteroids();
   }
@@ -146,8 +148,27 @@ export class Game {
 
     this.highScore = Math.max(this.highScore, this.score);
     this.ui.updateTitle(this.score);
+    this._updateMusic(dt);
     const fps = dt > 0 ? 1 / dt : 0;
     this.renderer.render(this, fps);
+  }
+
+  /** Feature 13: Dynamic Adaptive Music - drone loudness/brightness and pulse tempo track danger. */
+  _updateMusic(dt) {
+    if (!this.audio.ctx) return;
+    const danger = computeDangerLevel({
+      ship: this.state === STATES.PLAYING ? this.ship : null,
+      asteroids: this.asteroids,
+      ufo: this.ufo,
+      width: this.width,
+      height: this.height,
+    });
+    this.audio.setMusicIntensity(danger);
+    this.musicPulseTimer -= dt * 1000;
+    if (this.musicPulseTimer <= 0) {
+      this.audio.playMusicPulse(danger);
+      this.musicPulseTimer = pulseIntervalMs(danger);
+    }
   }
 
   _handleGlobalInput() {
@@ -156,6 +177,7 @@ export class Game {
     if (this.input.consumePressed('KeyC')) {
       this.credits += 1;
       this.audio.resume();
+      this.audio.startMusic();
     }
     if (this.state === STATES.ATTRACT) {
       if (this.input.consumePressed('KeyE')) this.stardust.purchase(PERKS.EXTRA_LIFE);

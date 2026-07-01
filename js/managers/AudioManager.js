@@ -9,6 +9,7 @@ export class AudioManager {
     this.master = null;
     this.thrustOsc = null;
     this.saucerOsc = null;
+    this.musicDrone = null;
   }
 
   _ensure() {
@@ -119,5 +120,49 @@ export class AudioManager {
     gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.05);
     osc.stop(t0 + 0.06);
     this.saucerOsc = null;
+  }
+
+  /** Starts a continuous low ambient drone (Feature 13: Dynamic Adaptive Music). Idempotent. */
+  startMusic() {
+    this._ensure();
+    if (this.musicDrone) return;
+    const t0 = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const filter = this.ctx.createBiquadFilter();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(55, t0);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(200, t0);
+    gain.gain.setValueAtTime(0.03, t0);
+    osc.connect(filter).connect(gain).connect(this.master);
+    osc.start(t0);
+    this.musicDrone = { osc, filter, gain };
+  }
+
+  stopMusic() {
+    if (!this.musicDrone) return;
+    const { osc, gain } = this.musicDrone;
+    const t0 = this.ctx.currentTime;
+    gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.2);
+    osc.stop(t0 + 0.25);
+    this.musicDrone = null;
+  }
+
+  /** Smoothly ramps the drone's loudness/brightness toward the current danger level (0..1). */
+  setMusicIntensity(level) {
+    if (!this.musicDrone) return;
+    const clamped = Math.max(0, Math.min(1, level));
+    const t0 = this.ctx.currentTime;
+    const { filter, gain } = this.musicDrone;
+    gain.gain.linearRampToValueAtTime(0.03 + clamped * 0.07, t0 + 0.3);
+    filter.frequency.linearRampToValueAtTime(200 + clamped * 1400, t0 + 0.3);
+  }
+
+  /** Plays one adaptive-music heartbeat pulse; pitch/loudness scale with danger level (0..1). */
+  playMusicPulse(level) {
+    const clamped = Math.max(0, Math.min(1, level));
+    const freq = 60 + clamped * 50;
+    this._blip(freq, 0.18, 'sine', 0.12 + clamped * 0.18);
   }
 }
