@@ -40,6 +40,12 @@ export const CONFIG = {
 
   COMBO_WINDOW_S: 1.2, // seconds allowed between kills to keep the chain alive
   COMBO_MAX_MULTIPLIER: 8,
+
+  POWER_UP_DROP_CHANCE: 0.18,
+  POWER_UP_TTL_S: 10,
+  POWER_UP_EFFECT_DURATION_S: 8,
+  POWER_UP_SHIELD_DURATION_S: 10,
+  POWER_UP_MAGNET_RANGE: 260,
 };
 
 // RGB triples matching the neon palette in RenderingSystem, used for particle bursts.

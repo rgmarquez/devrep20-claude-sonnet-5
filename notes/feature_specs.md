@@ -1,10 +1,10 @@
-# Progress: 2/20 complete
+# Progress: 3/20 complete
 
 ## Feature Specifications
 
 - [x] # 1 - Neon Color Overhaul: Replace monochrome palette with vibrant per-entity neon colors (ship, asteroid tiers, bullets, UFOs) plus subtle glow via shadowBlur; keep vector-line style.
 - [x] # 2 - Combo Multiplier Chain: Kills within a rolling ~1.2s window increase a score multiplier (x1→x8), shown as a HUD meter that decays; rewards fast sequential kills (variable reward/flow).
-- [ ] # 3 - Power-Up Drops: Asteroids/UFOs have a chance to drop a pickup (Rapid Fire, Spread Shot, Shield, Magnet); ship flies over to collect; timed buff shown in HUD.
+- [x] # 3 - Power-Up Drops: Asteroids/UFOs have a chance to drop a pickup (Rapid Fire, Spread Shot, Shield, Magnet); ship flies over to collect; timed buff shown in HUD.
 - [ ] # 4 - Screen Shake & Impact Juice: Brief camera-shake + white flash scaled to explosion size on asteroid/ship/UFO destruction for tactile feedback.
 - [ ] # 5 - Local High-Score Leaderboard: Persist top-10 scores+initials via localStorage; 3-letter initials entry prompt on game over when score qualifies.
 - [ ] # 6 - Achievements System: Unlockable achievements (e.g. First Blood, UFO Hunter, Survivor) trigger a toast popup and persist in localStorage.

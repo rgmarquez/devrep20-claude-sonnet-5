@@ -61,6 +61,15 @@ export class AudioManager {
     this._blip(1200, 0.2, 'triangle', 0.4);
   }
 
+  playPowerUp() {
+    this._blip(700, 0.08, 'sine', 0.35);
+    setTimeout(() => this._blip(1100, 0.1, 'sine', 0.35), 60);
+  }
+
+  playShieldBreak() {
+    this._blip(320, 0.25, 'triangle', 0.4);
+  }
+
   startThrust() {
     this._ensure();
     if (this.thrustOsc) return;

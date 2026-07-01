@@ -4,11 +4,12 @@ import { Asteroid } from '../entities/Asteroid.js';
 import { Bullet } from '../entities/Bullet.js';
 import { Ufo } from '../entities/Ufo.js';
 import { Particle } from '../entities/Particle.js';
+import { PowerUp, POWER_UP_TYPES } from '../entities/PowerUp.js';
 import { PhysicsSystem } from '../systems/PhysicsSystem.js';
 import { CollisionSystem } from '../systems/CollisionSystem.js';
 import { RenderingSystem } from '../systems/RenderingSystem.js';
 import { ComboSystem } from '../systems/ComboSystem.js';
-import { randRange, circlesOverlap } from '../utils/math.js';
+import { randRange, circlesOverlap, distance } from '../utils/math.js';
 
 /** Top-level orchestrator: owns state machine, entity lists, and game rules. */
 export class Game {
@@ -43,6 +44,8 @@ export class Game {
     this.debug = false;
     this.stepMode = false;
     this.combo = new ComboSystem();
+    this.powerups = [];
+    this.effects = { rapidFire: 0, spreadShot: 0, shield: 0, magnet: 0 };
 
     this._spawnAttractAsteroids();
   }
@@ -73,6 +76,8 @@ export class Game {
     this._spawnWave();
     this.state = STATES.PLAYING;
     this.combo.reset();
+    this.powerups = [];
+    this.effects = { rapidFire: 0, spreadShot: 0, shield: 0, magnet: 0 };
   }
 
   _spawnWave() {
@@ -166,6 +171,8 @@ export class Game {
 
     this._resolveCollisions(CollisionSystem.detect(this));
 
+    this._updatePowerUps(dt);
+
     if (this.asteroids.length === 0 && !this.ufo) this._spawnWave();
 
     if (this.score >= (this.extraLivesAwarded + 1) * CONFIG.EXTRA_LIFE_SCORE) {
@@ -175,12 +182,56 @@ export class Game {
     }
   }
 
+  _updatePowerUps(dt) {
+    for (const key of Object.keys(this.effects)) {
+      if (this.effects[key] > 0) this.effects[key] = Math.max(0, this.effects[key] - dt);
+    }
+
+    this.powerups.forEach((p) => {
+      if (this.effects.magnet > 0 && this.ship && this.ship.alive && distance(p, this.ship) < CONFIG.POWER_UP_MAGNET_RANGE) {
+        p.attractTo(this.ship, dt);
+      }
+      p.update(dt, this.width, this.height);
+    });
+
+    if (this.ship && this.ship.alive) {
+      this.powerups = this.powerups.filter((p) => {
+        if (circlesOverlap(this.ship, p)) {
+          this._applyPowerUp(p.type);
+          return false;
+        }
+        return true;
+      });
+    }
+
+    this.powerups = this.powerups.filter((p) => !p.isDead);
+  }
+
+  _applyPowerUp(type) {
+    if (type === POWER_UP_TYPES.RAPID_FIRE) this.effects.rapidFire = CONFIG.POWER_UP_EFFECT_DURATION_S;
+    else if (type === POWER_UP_TYPES.SPREAD_SHOT) this.effects.spreadShot = CONFIG.POWER_UP_EFFECT_DURATION_S;
+    else if (type === POWER_UP_TYPES.SHIELD) this.effects.shield = CONFIG.POWER_UP_SHIELD_DURATION_S;
+    else if (type === POWER_UP_TYPES.MAGNET) this.effects.magnet = CONFIG.POWER_UP_EFFECT_DURATION_S;
+    this.audio.playPowerUp();
+  }
+
+  _maybeDropPowerUp(x, y) {
+    if (Math.random() < CONFIG.POWER_UP_DROP_CHANCE) {
+      this.powerups.push(new PowerUp(x, y, PowerUp.randomType()));
+    }
+  }
+
   _fireBullet(source, isPlayer) {
     const diag = Math.hypot(this.width, this.height);
-    const bullet = new Bullet(source.x, source.y, source.angle ?? 0, isPlayer, diag);
-    this.bullets.push(bullet);
+    const baseAngle = source.angle ?? 0;
+    const spread = isPlayer && this.effects.spreadShot > 0;
+    const angles = spread ? [baseAngle - 0.28, baseAngle, baseAngle + 0.28] : [baseAngle];
+    angles.forEach((angle) => {
+      if (this.bullets.length >= CONFIG.MAX_BULLETS) return;
+      this.bullets.push(new Bullet(source.x, source.y, angle, isPlayer, diag));
+    });
     if (isPlayer) {
-      source.resetFireCooldown();
+      source.fireCooldown = this.effects.rapidFire > 0 ? CONFIG.FIRE_COOLDOWN / 2 : CONFIG.FIRE_COOLDOWN;
       this.audio.playFire();
     }
   }
@@ -228,11 +279,13 @@ export class Game {
   _resolveCollisions(events) {
     const hitBullets = new Set();
     const destroyed = new Set();
+    const playerKills = new Set();
 
     events.bulletAsteroidHits.forEach(({ bullet, asteroid }) => {
       if (hitBullets.has(bullet) || destroyed.has(asteroid)) return;
       hitBullets.add(bullet);
       destroyed.add(asteroid);
+      playerKills.add(asteroid);
       bullet.life = 0;
       this.score += asteroid.score * this.combo.multiplier;
       this.combo.registerKill();
@@ -259,6 +312,7 @@ export class Game {
         );
         this.audio.playExplosion(asteroid.sizeKey);
         children.push(...Asteroid.split(asteroid));
+        if (playerKills.has(asteroid)) this._maybeDropPowerUp(asteroid.x, asteroid.y);
       });
       this.asteroids = this.asteroids.filter((a) => !destroyed.has(a)).concat(children);
     }
@@ -279,11 +333,18 @@ export class Game {
       this.audio.stopSaucer();
       this.ufo = null;
       this.ufoSpawnTimer = this._nextUfoInterval();
+      this._maybeDropPowerUp(events.bulletUfoHit.x, events.bulletUfoHit.y);
     }
 
     if ((events.shipAsteroidHit || events.shipUfoHit || events.shipUfoBulletHit) && this.ship && this.ship.alive) {
       if (events.shipUfoBulletHit) events.shipUfoBulletHit.life = 0;
-      this._killShip();
+      if (this.effects.shield > 0) {
+        this.effects.shield = 0;
+        this.particles.push(...Particle.burst(this.ship.x, this.ship.y, 12, CONFIG.PARTICLE_LIFE, [0, 229, 255]));
+        this.audio.playShieldBreak();
+      } else {
+        this._killShip();
+      }
     }
 
     this.bullets = this.bullets.filter((b) => !b.isDead);

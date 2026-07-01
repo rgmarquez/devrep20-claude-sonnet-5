@@ -181,6 +181,54 @@ export class RenderingSystem {
     this.drawCenteredText('GAME OVER', game.height / 2 - 20, 36, '#f00', game.width);
   }
 
+  drawPowerUps(powerups) {
+    if (!powerups) return;
+    const { ctx } = this;
+    const colors = {
+      RAPID_FIRE: '#ffee00',
+      SPREAD_SHOT: '#ff6d00',
+      SHIELD: '#00e5ff',
+      MAGNET: '#d500f9',
+    };
+    powerups.forEach((p) => {
+      const color = colors[p.type] || '#fff';
+      this.drawPolygon(
+        [
+          { x: p.x, y: p.y - p.radius },
+          { x: p.x + p.radius, y: p.y },
+          { x: p.x, y: p.y + p.radius },
+          { x: p.x - p.radius, y: p.y },
+        ],
+        color,
+        true,
+        10,
+      );
+    });
+  }
+
+  drawShieldRing(ship) {
+    const { ctx } = this;
+    ctx.strokeStyle = '#00e5ff';
+    ctx.lineWidth = 2;
+    ctx.shadowColor = '#00e5ff';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(ship.x, ship.y, ship.radius + 8, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+
+  drawActiveEffects(game) {
+    const labels = [];
+    if (game.effects.rapidFire > 0) labels.push('RAPID');
+    if (game.effects.spreadShot > 0) labels.push('SPREAD');
+    if (game.effects.shield > 0) labels.push('SHIELD');
+    if (game.effects.magnet > 0) labels.push('MAGNET');
+    labels.forEach((label, i) => {
+      drawVectorText(this.ctx, label, 24, 90 + i * 22, 14, '#0ff');
+    });
+  }
+
   drawDebugOverlay(game, fps) {
     const { ctx } = this;
     ctx.fillStyle = '#0f0';
@@ -202,9 +250,12 @@ export class RenderingSystem {
     this.drawBullets(game.bullets, PALETTE.BULLET);
     this.drawBullets(game.ufoBullets, PALETTE.UFO_BULLET);
     this.drawUfo(game.ufo);
+    this.drawPowerUps(game.powerups);
     if (game.ship) this.drawShip(game.ship);
+    if (game.ship && game.effects && game.effects.shield > 0) this.drawShieldRing(game.ship);
     this.drawParticles(game.particles);
     this.drawHUD(game);
+    if (game.effects) this.drawActiveEffects(game);
 
     if (game.state === STATES.ATTRACT) this.drawAttractMessages(game);
     if (game.state === STATES.GAME_OVER) this.drawGameOverMessage(game);
