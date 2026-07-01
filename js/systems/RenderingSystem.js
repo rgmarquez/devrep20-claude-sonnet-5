@@ -290,6 +290,12 @@ export class RenderingSystem {
     this.drawCenteredText('BONUS ' + bonus, game.height / 2 + 20, 22, '#ffee00', game.width);
   }
 
+  drawFrenzyBanner(game) {
+    const blink = Math.floor(performance.now() / 200) % 2 === 0;
+    const color = blink ? '#ff1744' : '#ffee00';
+    this.drawCenteredText('FRENZY X2 SCORE', 60, 24, color, game.width);
+  }
+
   drawDebugOverlay(game, fps) {
     const { ctx } = this;
     ctx.fillStyle = '#0f0';
@@ -330,6 +336,7 @@ export class RenderingSystem {
     if (game.effects) this.drawActiveEffects(game);
     if (game.toasts) this.drawToasts(game);
     if (game.waveRecap) this.drawWaveRecap(game);
+    if (game.frenzy) this.drawFrenzyBanner(game);
 
     if (game.state === STATES.ATTRACT) {
       this.drawAttractMessages(game);

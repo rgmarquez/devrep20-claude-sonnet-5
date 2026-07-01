@@ -52,6 +52,7 @@ export class Game {
     this.stepMode = false;
     this.fireCooldownMultiplier = 1;
     this.combo = new ComboSystem();
+    this.frenzy = null;
     this.shake = new ShakeSystem();
     this.graze = new GrazeSystem(CONFIG.GRAZE_MARGIN_PX);
     this.leaderboard = new LeaderboardManager();
@@ -96,6 +97,7 @@ export class Game {
     this.state = STATES.PLAYING;
     this.combo.reset();
     this.waveRecap = null;
+    this.frenzy = null;
     this.powerups = [];
     this.effects = { rapidFire: 0, spreadShot: 0, shield: 0, magnet: 0 };
   }
@@ -106,6 +108,18 @@ export class Game {
     const count = CONFIG.WAVE_START_ASTEROIDS + (this.wave - 1);
     for (let i = 0; i < count; i++) this.asteroids.push(Asteroid.randomEdgeSpawn('LARGE', this.width, this.height));
     if (this.wave >= 5) this._unlockAchievement(ACHIEVEMENTS.SURVIVOR);
+
+    if (this.wave % CONFIG.FRENZY_WAVE_INTERVAL === 0) {
+      for (let i = 0; i < CONFIG.FRENZY_EXTRA_ASTEROIDS; i++) {
+        this.asteroids.push(Asteroid.randomEdgeSpawn('MEDIUM', this.width, this.height));
+      }
+      this.frenzy = { timer: CONFIG.FRENZY_DURATION_S };
+      this.toasts.push({ text: 'FRENZY MODE', timer: 2.5 });
+    }
+  }
+
+  _scoreMultiplier() {
+    return this.combo.multiplier * (this.frenzy ? CONFIG.FRENZY_SCORE_MULTIPLIER : 1);
   }
 
   _unlockAchievement(achievement) {
@@ -233,6 +247,10 @@ export class Game {
     PhysicsSystem.update(this, dt);
     this.combo.update(dt);
     this.shake.update(dt);
+    if (this.frenzy) {
+      this.frenzy.timer -= dt;
+      if (this.frenzy.timer <= 0) this.frenzy = null;
+    }
     this.toasts.forEach((t) => (t.timer -= dt));
     this.toasts = this.toasts.filter((t) => t.timer > 0);
 
@@ -393,7 +411,7 @@ export class Game {
       destroyed.add(asteroid);
       playerKills.add(asteroid);
       bullet.life = 0;
-      this.score += asteroid.score * this.combo.multiplier;
+      this.score += asteroid.score * this._scoreMultiplier();
       this.combo.registerKill();
       if (this.combo.multiplier >= CONFIG.COMBO_MAX_MULTIPLIER) this._unlockAchievement(ACHIEVEMENTS.SHARPSHOOTER);
     });
@@ -431,7 +449,7 @@ export class Game {
 
     if (events.bulletUfoHit && this.ufo) {
       events.bulletUfoHit.life = 0;
-      this.score += this.ufo.score * this.combo.multiplier;
+      this.score += this.ufo.score * this._scoreMultiplier();
       this.combo.registerKill();
       const wasSmallUfo = this.ufo.sizeKey === 'SMALL';
       this.particles.push(

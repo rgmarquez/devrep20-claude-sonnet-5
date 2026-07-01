@@ -59,6 +59,7 @@ const LETTER_STROKES = {
   K: [[[0, 0], [0, 6]], [[4, 0], [0, 3], [4, 6]]],
   B: [[[0, 0], [0, 6]], [[0, 0], [3, 0], [4, 1], [4, 2], [3, 3], [0, 3]], [[0, 3], [3, 3], [4, 4], [4, 5], [3, 6], [0, 6]]],
   X: [[[0, 0], [4, 6]], [[4, 0], [0, 6]]],
+  Z: [[[0, 0], [4, 0], [0, 6], [4, 6]]],
   "'": [[[2, 0], [1, 2]]],
   '!': [[[2, 0], [2, 4]], [[2, 5], [2, 6]]],
 };
@@ -68,6 +69,12 @@ function charStrokes(ch) {
   if (ch >= '0' && ch <= '9') return digitStrokes(ch);
   const upper = ch.toUpperCase();
   return LETTER_STROKES[upper] || [];
+}
+
+/** Returns true if a printable (non-space) character has a defined glyph. */
+export function hasGlyph(ch) {
+  if (ch === ' ') return true;
+  return charStrokes(ch).length > 0;
 }
 
 /**

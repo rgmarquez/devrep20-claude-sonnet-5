@@ -63,6 +63,11 @@ export const CONFIG = {
 
   GRAZE_MARGIN_PX: 16,
   GRAZE_BONUS: 25,
+
+  FRENZY_WAVE_INTERVAL: 3,
+  FRENZY_DURATION_S: 10,
+  FRENZY_SCORE_MULTIPLIER: 2,
+  FRENZY_EXTRA_ASTEROIDS: 3,
 };
 
 // RGB triples matching the neon palette in RenderingSystem, used for particle bursts.

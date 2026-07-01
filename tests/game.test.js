@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Game } from '../js/core/Game.js';
-import { STATES } from '../js/core/Constants.js';
+import { STATES, CONFIG } from '../js/core/Constants.js';
 
 function makeFakeCanvas(width = 800, height = 600) {
   const ctx = {
@@ -96,4 +96,35 @@ test('game starts in attract state and enters playing state after startNewGame',
   game.credits = 1;
   game.startNewGame();
   assert.equal(game.state, STATES.PLAYING);
+});
+
+test('frenzy mode activates every FRENZY_WAVE_INTERVAL waves and doubles the score multiplier', () => {
+  const game = makeGame();
+  game.credits = 1;
+  game.startNewGame();
+  game.wave = CONFIG.FRENZY_WAVE_INTERVAL - 1; // about to become a frenzy wave
+  game._spawnWave();
+  assert.ok(game.frenzy, 'expected frenzy to activate on the interval wave');
+  assert.equal(game._scoreMultiplier(), game.combo.multiplier * CONFIG.FRENZY_SCORE_MULTIPLIER);
+});
+
+test('frenzy mode ends after its duration elapses', () => {
+  const game = makeGame();
+  game.credits = 1;
+  game.startNewGame();
+  game.wave = CONFIG.FRENZY_WAVE_INTERVAL - 1;
+  game._spawnWave();
+  assert.ok(game.frenzy);
+  game._updatePlaying(CONFIG.FRENZY_DURATION_S + 0.1);
+  assert.equal(game.frenzy, null);
+  assert.equal(game._scoreMultiplier(), game.combo.multiplier);
+});
+
+test('non-frenzy waves do not double the score multiplier', () => {
+  const game = makeGame();
+  game.credits = 1;
+  game.startNewGame();
+  game.wave = 1; // spawnWave will bump to 2, not a multiple of FRENZY_WAVE_INTERVAL(3)
+  game._spawnWave();
+  assert.equal(game.frenzy, null);
 });
