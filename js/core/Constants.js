@@ -37,6 +37,9 @@ export const CONFIG = {
   PARTICLE_COUNT_SHIP: 16,
   PARTICLE_COUNT_ASTEROID: 8,
   PARTICLE_LIFE: 1.2,
+
+  COMBO_WINDOW_S: 1.2, // seconds allowed between kills to keep the chain alive
+  COMBO_MAX_MULTIPLIER: 8,
 };
 
 // RGB triples matching the neon palette in RenderingSystem, used for particle bursts.

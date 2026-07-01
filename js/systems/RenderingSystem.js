@@ -1,5 +1,5 @@
 import { drawVectorText, measureVectorText } from '../utils/VectorFont.js';
-import { STATES } from '../core/Constants.js';
+import { STATES, CONFIG } from '../core/Constants.js';
 
 // Neon palette (Feature 1): each entity type gets a bold, saturated color and
 // a soft glow, while still rendering as plain vector line strokes.
@@ -140,12 +140,28 @@ export class RenderingSystem {
   }
 
   drawHUD(game) {
-    drawVectorText(this.ctx, String(game.score), 20, 16, 22, '#fff');
+    drawVectorText(this.ctx, String(Math.round(game.score)), 20, 16, 22, '#fff');
     this.drawLivesIcons(game.lives, 24, 60);
 
-    const hiText = 'HIGH ' + String(game.highScore);
+    const hiText = 'HIGH ' + String(Math.round(game.highScore));
     const w = measureVectorText(hiText, 18);
     drawVectorText(this.ctx, hiText, game.width / 2 - w / 2, 16, 18, '#fff');
+
+    if (game.combo && game.combo.multiplier > 1) this.drawCombo(game);
+  }
+
+  drawCombo(game) {
+    const { ctx } = this;
+    const text = 'X' + game.combo.multiplier;
+    const x = game.width - 140;
+    const y = 16;
+    drawVectorText(ctx, text, x, y, 26, '#ffee00');
+    const barWidth = 100;
+    const frac = Math.max(0, game.combo.timer / CONFIG.COMBO_WINDOW_S);
+    ctx.fillStyle = 'rgba(255,238,0,0.8)';
+    ctx.fillRect(x, y + 34, barWidth * frac, 4);
+    ctx.strokeStyle = 'rgba(255,238,0,0.4)';
+    ctx.strokeRect(x, y + 34, barWidth, 4);
   }
 
   drawCenteredText(text, y, size, color, width) {

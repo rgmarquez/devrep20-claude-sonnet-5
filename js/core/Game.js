@@ -7,6 +7,7 @@ import { Particle } from '../entities/Particle.js';
 import { PhysicsSystem } from '../systems/PhysicsSystem.js';
 import { CollisionSystem } from '../systems/CollisionSystem.js';
 import { RenderingSystem } from '../systems/RenderingSystem.js';
+import { ComboSystem } from '../systems/ComboSystem.js';
 import { randRange, circlesOverlap } from '../utils/math.js';
 
 /** Top-level orchestrator: owns state machine, entity lists, and game rules. */
@@ -41,6 +42,7 @@ export class Game {
 
     this.debug = false;
     this.stepMode = false;
+    this.combo = new ComboSystem();
 
     this._spawnAttractAsteroids();
   }
@@ -70,6 +72,7 @@ export class Game {
     this.ship = new Ship(this.width / 2, this.height / 2);
     this._spawnWave();
     this.state = STATES.PLAYING;
+    this.combo.reset();
   }
 
   _spawnWave() {
@@ -146,6 +149,7 @@ export class Game {
     }
 
     PhysicsSystem.update(this, dt);
+    this.combo.update(dt);
 
     this.ufoSpawnTimer -= dt * 1000;
     if (!this.ufo && this.ufoSpawnTimer <= 0) this._spawnUfo();
@@ -230,7 +234,8 @@ export class Game {
       hitBullets.add(bullet);
       destroyed.add(asteroid);
       bullet.life = 0;
-      this.score += asteroid.score;
+      this.score += asteroid.score * this.combo.multiplier;
+      this.combo.registerKill();
     });
 
     events.ufoBulletAsteroidHits.forEach(({ bullet, asteroid }) => {
@@ -260,7 +265,8 @@ export class Game {
 
     if (events.bulletUfoHit && this.ufo) {
       events.bulletUfoHit.life = 0;
-      this.score += this.ufo.score;
+      this.score += this.ufo.score * this.combo.multiplier;
+      this.combo.registerKill();
       this.particles.push(
         ...Particle.burst(
           this.ufo.x,
