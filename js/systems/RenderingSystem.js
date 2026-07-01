@@ -360,6 +360,14 @@ export class RenderingSystem {
     this.drawCenteredText('FRENZY X2 SCORE', 60, 24, color, game.width);
   }
 
+  /** Feature 18: banner shown on the first play of a new calendar day. */
+  drawLoginStreakBanner(game) {
+    const banner = game.loginStreakBanner;
+    if (!banner) return;
+    this.drawCenteredText('WELCOME BACK', 60, 24, '#00e676', game.width);
+    this.drawCenteredText(`DAY STREAK ${banner.streak}`, 92, 16, '#00e676', game.width);
+  }
+
   drawDebugOverlay(game, fps) {
     const { ctx } = this;
     ctx.fillStyle = '#0f0';
@@ -402,6 +410,7 @@ export class RenderingSystem {
     if (game.toasts) this.drawToasts(game);
     if (game.waveRecap) this.drawWaveRecap(game);
     if (game.frenzy) this.drawFrenzyBanner(game);
+    if (game.loginStreakBanner) this.drawLoginStreakBanner(game);
 
     if (game.state === STATES.ATTRACT) {
       this.drawAttractMessages(game);

@@ -16,6 +16,7 @@ import { LeaderboardManager } from '../managers/LeaderboardManager.js';
 import { AchievementsManager, ACHIEVEMENTS } from '../managers/AchievementsManager.js';
 import { StardustManager, PERKS } from '../managers/StardustManager.js';
 import { SkinManager } from '../managers/SkinManager.js';
+import { LoginStreakManager } from '../managers/LoginStreakManager.js';
 import { SHIP_SKINS, getUnlockedSkins, getSkinById } from '../entities/ShipSkins.js';
 import { randRange, circlesOverlap, distance } from '../utils/math.js';
 import { computeDangerLevel, pulseIntervalMs } from '../utils/danger.js';
@@ -65,6 +66,7 @@ export class Game {
     this.achievements = new AchievementsManager();
     this.stardust = new StardustManager();
     this.skins = new SkinManager();
+    this.loginStreak = new LoginStreakManager();
     this.toasts = [];
     this.stats = { asteroidKills: 0, ufoKills: 0, powerupsCollected: 0 };
     this.waveRecap = null;
@@ -73,7 +75,17 @@ export class Game {
     this.effects = { rapidFire: 0, spreadShot: 0, shield: 0, magnet: 0 };
     this.musicPulseTimer = 0;
 
+    this._applyLoginStreakReward();
     this._spawnAttractAsteroids();
+  }
+
+  /** Feature 18: grants a small bonus on the first play of a new calendar day. */
+  _applyLoginStreakReward() {
+    const { rewarded, streak } = this.loginStreak.checkIn();
+    if (!rewarded) return;
+    this.credits += 1;
+    this.stardust.earn(20 * Math.min(streak, 5));
+    this.loginStreakBanner = { streak, timer: 5 };
   }
 
   _nextUfoInterval() {
@@ -171,6 +183,10 @@ export class Game {
     this.highScore = Math.max(this.highScore, this.score);
     this.ui.updateTitle(this.score);
     this._updateMusic(dt);
+    if (this.loginStreakBanner) {
+      this.loginStreakBanner.timer -= dt;
+      if (this.loginStreakBanner.timer <= 0) this.loginStreakBanner = null;
+    }
     const fps = dt > 0 ? 1 / dt : 0;
     this.renderer.render(this, fps);
   }

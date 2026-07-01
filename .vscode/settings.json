@@ -38,6 +38,14 @@
         "/^node --test tests/\\*\\.test\\.js 2>&1 \\| tail -35$/": {
             "approve": true,
             "matchCommandLine": true
+        },
+        "/^node --test tests/\\*\\.test\\.js 2>&1 \\| tail -30$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^node --test tests/\\*\\.test\\.js 2>&1 \\| tail -8$/": {
+            "approve": true,
+            "matchCommandLine": true
         }
     }
 }
