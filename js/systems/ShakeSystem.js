@@ -14,12 +14,25 @@ export class ShakeSystem {
     this.timer = 0;
     this.magnitude = 0;
     this.flashTimer = 0;
+    this.flashDuration = CONFIG.FLASH_DURATION_S;
   }
 
   trigger(magnitude) {
     this.magnitude = Math.max(this.magnitude, magnitude);
     this.timer = CONFIG.SHAKE_DURATION_S;
-    this.flashTimer = CONFIG.FLASH_DURATION_S;
+    this._setFlash(CONFIG.FLASH_DURATION_S);
+  }
+
+  /** Feature 19: a longer, camera-shake-free flash used for celebratory milestones. */
+  triggerFlash(duration) {
+    this._setFlash(duration);
+  }
+
+  _setFlash(duration) {
+    if (duration >= this.flashTimer) {
+      this.flashDuration = duration;
+      this.flashTimer = duration;
+    }
   }
 
   update(dt) {
@@ -39,6 +52,6 @@ export class ShakeSystem {
 
   get flashAlpha() {
     if (this.flashTimer <= 0) return 0;
-    return 0.35 * (this.flashTimer / CONFIG.FLASH_DURATION_S);
+    return 0.35 * (this.flashTimer / (this.flashDuration || CONFIG.FLASH_DURATION_S));
   }
 }

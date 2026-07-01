@@ -36,7 +36,7 @@ function makeGame() {
   const audio = {
     resume() {}, startThrust() {}, stopThrust() {}, startSaucer() {}, stopSaucer() {},
     playFire() {}, playExplosion() {}, playShipExplosion() {}, playHyperspace() {},
-    playExtraLife() {}, playPowerUp() {}, playShieldBreak() {}, playGraze() {},
+    playExtraLife() {}, playPowerUp() {}, playShieldBreak() {}, playGraze() {}, playMilestone() {},
   };
   const ui = { updateTitle() {} };
   const game = new Game(makeFakeCanvas(), input, audio, ui);

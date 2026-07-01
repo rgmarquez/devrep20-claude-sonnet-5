@@ -18,7 +18,7 @@ import { StardustManager, PERKS } from '../managers/StardustManager.js';
 import { SkinManager } from '../managers/SkinManager.js';
 import { LoginStreakManager } from '../managers/LoginStreakManager.js';
 import { SHIP_SKINS, getUnlockedSkins, getSkinById } from '../entities/ShipSkins.js';
-import { randRange, circlesOverlap, distance } from '../utils/math.js';
+import { randRange, randInt, circlesOverlap, distance } from '../utils/math.js';
 import { computeDangerLevel, pulseIntervalMs } from '../utils/danger.js';
 import { mulberry32, getDailyDateKey, seedFromDateKey, withSeededRandom } from '../utils/seededRandom.js';
 
@@ -41,6 +41,8 @@ export class Game {
     this.credits = 0;
     this.wave = 0;
     this.extraLivesAwarded = 0;
+    this.highScoreAtRunStart = 0;
+    this.highScoreBeaten = false;
 
     this.ship = null;
     this.asteroids = [];
@@ -104,6 +106,8 @@ export class Game {
     this.lives = CONFIG.STARTING_LIVES + this.stardust.getLevel(PERKS.EXTRA_LIFE.id);
     this.fireCooldownMultiplier = 1 - 0.15 * this.stardust.getLevel(PERKS.FASTER_FIRE.id);
     this.extraLivesAwarded = 0;
+    this.highScoreAtRunStart = this.highScore;
+    this.highScoreBeaten = false;
     this.wave = 0;
     this.bullets = [];
     this.ufoBullets = [];
@@ -364,6 +368,25 @@ export class Game {
       this.lives += 1;
       this.extraLivesAwarded += 1;
       this.audio.playExtraLife();
+      this._triggerMilestoneFanfare('EXTRA LIFE');
+    }
+
+    if (!this.highScoreBeaten && this.highScoreAtRunStart > 0 && this.score > this.highScoreAtRunStart) {
+      this.highScoreBeaten = true;
+      this._triggerMilestoneFanfare('NEW HIGH SCORE');
+    }
+  }
+
+  /** Feature 19: vector fireworks + sound sting + brief flash for extra-life/high-score milestones. */
+  _triggerMilestoneFanfare(label) {
+    this.shake.triggerFlash(CONFIG.MILESTONE_FLASH_S);
+    this.audio.playMilestone();
+    this.toasts.push({ text: label, timer: 3 });
+    for (let i = 0; i < CONFIG.MILESTONE_FIREWORK_COUNT; i++) {
+      const x = randRange(this.width * 0.15, this.width * 0.85);
+      const y = randRange(this.height * 0.15, this.height * 0.6);
+      const color = [randInt(120, 255), randInt(120, 255), randInt(120, 255)];
+      this.particles.push(...Particle.burst(x, y, 16, 1.0, color));
     }
   }
 

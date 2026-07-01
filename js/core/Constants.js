@@ -81,6 +81,9 @@ export const CONFIG = {
 
   VOLATILE_ASTEROID_CHANCE: 0.12, // odds a freshly spawned wave asteroid is volatile
   VOLATILE_CHAIN_RADIUS: 150, // px - how far a chain blast reaches to catch neighbors
+
+  MILESTONE_FLASH_S: 0.4, // celebratory freeze-flash duration for extra life / new high score
+  MILESTONE_FIREWORK_COUNT: 5,
 };
 
 // RGB triples matching the neon palette in RenderingSystem, used for particle bursts.

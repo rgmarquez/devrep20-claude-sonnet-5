@@ -75,6 +75,13 @@ export class AudioManager {
     this._blip(1600, 0.05, 'sine', 0.25);
   }
 
+  /** Feature 19: bright ascending sting for extra-life / new-high-score milestones. */
+  playMilestone() {
+    this._blip(880, 0.12, 'triangle', 0.4);
+    setTimeout(() => this._blip(1175, 0.12, 'triangle', 0.4), 90);
+    setTimeout(() => this._blip(1568, 0.2, 'triangle', 0.45), 180);
+  }
+
   startThrust() {
     this._ensure();
     if (this.thrustOsc) return;

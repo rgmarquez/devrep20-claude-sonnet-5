@@ -52,6 +52,7 @@ function makeGame() {
     playPowerUp() {},
     playShieldBreak() {},
     playGraze() {},
+    playMilestone() {},
   };
   const ui = { updateTitle() {} };
   return new Game(makeFakeCanvas(), input, audio, ui);
