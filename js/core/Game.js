@@ -10,6 +10,7 @@ import { CollisionSystem } from '../systems/CollisionSystem.js';
 import { RenderingSystem } from '../systems/RenderingSystem.js';
 import { ComboSystem } from '../systems/ComboSystem.js';
 import { ShakeSystem } from '../systems/ShakeSystem.js';
+import { LeaderboardManager } from '../managers/LeaderboardManager.js';
 import { randRange, circlesOverlap, distance } from '../utils/math.js';
 
 /** Top-level orchestrator: owns state machine, entity lists, and game rules. */
@@ -46,6 +47,8 @@ export class Game {
     this.stepMode = false;
     this.combo = new ComboSystem();
     this.shake = new ShakeSystem();
+    this.leaderboard = new LeaderboardManager();
+    this.nameEntry = null;
     this.powerups = [];
     this.effects = { rapidFire: 0, spreadShot: 0, shield: 0, magnet: 0 };
 
@@ -98,6 +101,7 @@ export class Game {
       if (this.state === STATES.ATTRACT) this._updateAttract(dt);
       else if (this.state === STATES.PLAYING) this._updatePlaying(dt);
       else if (this.state === STATES.GAME_OVER) this._updateGameOver(dt);
+      else if (this.state === STATES.ENTER_NAME) this._updateEnterName();
     }
 
     this.highScore = Math.max(this.highScore, this.score);
@@ -113,13 +117,44 @@ export class Game {
       this.credits += 1;
       this.audio.resume();
     }
-    if (this.input.consumePressed('Digit1') && this.state !== STATES.PLAYING) {
+    if (this.input.consumePressed('Digit1') && (this.state === STATES.ATTRACT || this.state === STATES.GAME_OVER)) {
       this.startNewGame();
     }
   }
 
   _updateAttract(dt) {
     this.asteroids.forEach((a) => a.update(dt, this.width, this.height));
+  }
+
+  _updateEnterName() {
+    const entry = this.nameEntry;
+    if (!entry) return;
+    if (this.input.consumePressed('ArrowUp')) {
+      entry.initials[entry.slot] = this._cycleLetter(entry.initials[entry.slot], 1);
+    }
+    if (this.input.consumePressed('ArrowDown')) {
+      entry.initials[entry.slot] = this._cycleLetter(entry.initials[entry.slot], -1);
+    }
+    if (this.input.consumePressed('ArrowLeft')) entry.slot = Math.max(0, entry.slot - 1);
+    if (this.input.consumePressed('ArrowRight')) entry.slot = Math.min(2, entry.slot + 1);
+    if (this.input.consumePressed('Space')) {
+      if (entry.slot < 2) {
+        entry.slot += 1;
+      } else {
+        this.leaderboard.submit(entry.initials.join(''), Math.round(this.score));
+        this.nameEntry = null;
+        this.state = STATES.ATTRACT;
+        this.ship = null;
+        this._spawnAttractAsteroids();
+      }
+    }
+  }
+
+  _cycleLetter(letter, dir) {
+    const A = 'A'.charCodeAt(0);
+    const code = letter.charCodeAt(0) - A;
+    const next = (code + dir + 26) % 26;
+    return String.fromCharCode(A + next);
   }
 
   _updateGameOver(dt) {
@@ -372,8 +407,13 @@ export class Game {
   }
 
   _gameOver() {
-    this.state = STATES.GAME_OVER;
-    this.gameOverTimer = 5;
+    if (this.leaderboard.qualifies(Math.round(this.score))) {
+      this.state = STATES.ENTER_NAME;
+      this.nameEntry = { initials: ['A', 'A', 'A'], slot: 0 };
+    } else {
+      this.state = STATES.GAME_OVER;
+      this.gameOverTimer = 5;
+    }
     this.audio.stopThrust();
     this.audio.stopSaucer();
   }

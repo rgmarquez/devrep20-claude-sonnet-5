@@ -177,8 +177,39 @@ export class RenderingSystem {
     }
   }
 
+  drawLeaderboard(game) {
+    if (!game.leaderboard) return;
+    const top = game.leaderboard.getTop(10);
+    if (top.length === 0) return;
+    this.drawCenteredText('TOP SCORES', 140, 22, '#fff', game.width);
+    top.forEach((entry, i) => {
+      const line = `${i + 1} ${entry.initials} ${Math.round(entry.score)}`;
+      this.drawCenteredText(line, 175 + i * 22, 16, '#0f0', game.width);
+    });
+  }
+
   drawGameOverMessage(game) {
     this.drawCenteredText('GAME OVER', game.height / 2 - 20, 36, '#f00', game.width);
+  }
+
+  drawNameEntry(game) {
+    const entry = game.nameEntry;
+    if (!entry) return;
+    this.drawCenteredText('NEW HIGH SCORE', game.height / 2 - 80, 24, '#ffee00', game.width);
+    const letters = entry.initials.join(' ');
+    this.drawCenteredText(letters, game.height / 2 - 20, 40, '#0ff', game.width);
+    // Underline the slot currently being edited.
+    const totalWidth = measureVectorText(letters, 40);
+    const startX = game.width / 2 - totalWidth / 2;
+    const slotWidth = totalWidth / 3;
+    const underlineX = startX + entry.slot * slotWidth;
+    this.ctx.strokeStyle = '#0f0';
+    this.ctx.lineWidth = 2;
+    this.ctx.beginPath();
+    this.ctx.moveTo(underlineX, game.height / 2 + 10);
+    this.ctx.lineTo(underlineX + slotWidth * 0.6, game.height / 2 + 10);
+    this.ctx.stroke();
+    this.drawCenteredText('UP DOWN LETTER  SPACE NEXT', game.height / 2 + 50, 14, '#fff', game.width);
   }
 
   drawPowerUps(powerups) {
@@ -268,8 +299,12 @@ export class RenderingSystem {
     this.drawHUD(game);
     if (game.effects) this.drawActiveEffects(game);
 
-    if (game.state === STATES.ATTRACT) this.drawAttractMessages(game);
+    if (game.state === STATES.ATTRACT) {
+      this.drawAttractMessages(game);
+      this.drawLeaderboard(game);
+    }
     if (game.state === STATES.GAME_OVER) this.drawGameOverMessage(game);
+    if (game.state === STATES.ENTER_NAME) this.drawNameEntry(game);
     if (game.debug) this.drawDebugOverlay(game, fps);
   }
 }

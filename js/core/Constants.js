@@ -73,4 +73,5 @@ export const STATES = Object.freeze({
   ATTRACT: 'ATTRACT',
   PLAYING: 'PLAYING',
   GAME_OVER: 'GAME_OVER',
+  ENTER_NAME: 'ENTER_NAME',
 });
