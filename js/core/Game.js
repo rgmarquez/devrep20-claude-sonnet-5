@@ -12,6 +12,7 @@ import { ComboSystem } from '../systems/ComboSystem.js';
 import { ShakeSystem } from '../systems/ShakeSystem.js';
 import { LeaderboardManager } from '../managers/LeaderboardManager.js';
 import { AchievementsManager, ACHIEVEMENTS } from '../managers/AchievementsManager.js';
+import { StardustManager, PERKS } from '../managers/StardustManager.js';
 import { randRange, circlesOverlap, distance } from '../utils/math.js';
 
 /** Top-level orchestrator: owns state machine, entity lists, and game rules. */
@@ -46,10 +47,12 @@ export class Game {
 
     this.debug = false;
     this.stepMode = false;
+    this.fireCooldownMultiplier = 1;
     this.combo = new ComboSystem();
     this.shake = new ShakeSystem();
     this.leaderboard = new LeaderboardManager();
     this.achievements = new AchievementsManager();
+    this.stardust = new StardustManager();
     this.toasts = [];
     this.stats = { asteroidKills: 0, ufoKills: 0, powerupsCollected: 0 };
     this.waveRecap = null;
@@ -73,7 +76,8 @@ export class Game {
     if (this.credits <= 0) return;
     this.credits -= 1;
     this.score = 0;
-    this.lives = CONFIG.STARTING_LIVES;
+    this.lives = CONFIG.STARTING_LIVES + this.stardust.getLevel(PERKS.EXTRA_LIFE.id);
+    this.fireCooldownMultiplier = 1 - 0.15 * this.stardust.getLevel(PERKS.FASTER_FIRE.id);
     this.extraLivesAwarded = 0;
     this.wave = 0;
     this.bullets = [];
@@ -129,6 +133,10 @@ export class Game {
     if (this.input.consumePressed('KeyC')) {
       this.credits += 1;
       this.audio.resume();
+    }
+    if (this.state === STATES.ATTRACT) {
+      if (this.input.consumePressed('KeyE')) this.stardust.purchase(PERKS.EXTRA_LIFE);
+      if (this.input.consumePressed('KeyF')) this.stardust.purchase(PERKS.FASTER_FIRE);
     }
     if (this.input.consumePressed('Digit1') && (this.state === STATES.ATTRACT || this.state === STATES.GAME_OVER)) {
       this.startNewGame();
@@ -296,7 +304,8 @@ export class Game {
       this.bullets.push(new Bullet(source.x, source.y, angle, isPlayer, diag));
     });
     if (isPlayer) {
-      source.fireCooldown = this.effects.rapidFire > 0 ? CONFIG.FIRE_COOLDOWN / 2 : CONFIG.FIRE_COOLDOWN;
+      const baseCooldown = this.effects.rapidFire > 0 ? CONFIG.FIRE_COOLDOWN / 2 : CONFIG.FIRE_COOLDOWN;
+      source.fireCooldown = baseCooldown * (this.fireCooldownMultiplier ?? 1);
       this.audio.playFire();
     }
   }
@@ -441,6 +450,8 @@ export class Game {
   }
 
   _gameOver() {
+    const earned = Math.floor(this.score / 50) + this.wave * 5;
+    this.stardust.earn(earned);
     if (this.leaderboard.qualifies(Math.round(this.score))) {
       this.state = STATES.ENTER_NAME;
       this.nameEntry = { initials: ['A', 'A', 'A'], slot: 0 };

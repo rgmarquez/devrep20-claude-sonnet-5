@@ -1,4 +1,4 @@
-# Progress: 7/20 complete
+# Progress: 8/20 complete
 
 ## Feature Specifications
 
@@ -9,7 +9,7 @@
 - [x] # 5 - Local High-Score Leaderboard: Persist top-10 scores+initials via localStorage; 3-letter initials entry prompt on game over when score qualifies.
 - [x] # 6 - Achievements System: Unlockable achievements (e.g. First Blood, UFO Hunter, Survivor) trigger a toast popup and persist in localStorage.
 - [x] # 7 - Wave Clear Recap Screen: Between waves, pause briefly to show score gained, wave bonus, and (later) upgrade choice, so pacing breaks happen at natural boundaries.
-- [ ] # 8 - Stardust Meta-Currency: Earn currency per run based on score/waves; spend between runs (attract/game-over screen) on small permanent perks (extra starting life, faster fire cooldown).
+- [x] # 8 - Stardust Meta-Currency: Earn currency per run based on score/waves; spend between runs (attract/game-over screen) on small permanent perks (extra starting life, faster fire cooldown).
 - [ ] # 9 - Ship Skins/Unlockables: Cosmetic ship outlines/colors unlock at score or achievement milestones; selectable from attract mode.
 - [ ] # 10 - Near-Miss Graze Bonus: Award bonus points + a distinct sting/flash when a bullet or asteroid passes very close to the ship without hitting, rewarding risky flying.
 - [ ] # 11 - Frenzy Mode: Every few waves, a short timed burst of double score + faster spawns + intensified audio to spike excitement.

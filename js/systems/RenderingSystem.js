@@ -188,6 +188,16 @@ export class RenderingSystem {
     });
   }
 
+  drawStardustShop(game) {
+    if (!game.stardust) return;
+    const y = game.height - 110;
+    this.drawCenteredText('STARDUST ' + game.stardust.balance, y, 18, '#d500f9', game.width);
+    const lifeLevel = game.stardust.getLevel('EXTRA_LIFE');
+    const fireLevel = game.stardust.getLevel('FASTER_FIRE');
+    this.drawCenteredText(`E EXTRA LIFE LV ${lifeLevel}`, y + 26, 14, '#0ff', game.width);
+    this.drawCenteredText(`F FASTER FIRE LV ${fireLevel}`, y + 48, 14, '#0ff', game.width);
+  }
+
   drawGameOverMessage(game) {
     this.drawCenteredText('GAME OVER', game.height / 2 - 20, 36, '#f00', game.width);
   }
@@ -317,6 +327,7 @@ export class RenderingSystem {
     if (game.state === STATES.ATTRACT) {
       this.drawAttractMessages(game);
       this.drawLeaderboard(game);
+      this.drawStardustShop(game);
     }
     if (game.state === STATES.GAME_OVER) this.drawGameOverMessage(game);
     if (game.state === STATES.ENTER_NAME) this.drawNameEntry(game);
