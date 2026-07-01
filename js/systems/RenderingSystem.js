@@ -1,5 +1,6 @@
 import { drawVectorText, measureVectorText } from '../utils/VectorFont.js';
 import { STATES, CONFIG } from '../core/Constants.js';
+import { computeThreatBlips } from '../utils/radar.js';
 
 // Neon palette (Feature 1): each entity type gets a bold, saturated color and
 // a soft glow, while still rendering as plain vector line strokes.
@@ -207,6 +208,36 @@ export class RenderingSystem {
     drawVectorText(ctx, "'B' SHIELD", x, y + 14, 12, color);
   }
 
+  /** Feature 20: small bottom-right radar showing direction/distance blips for the nearest UFO and large asteroid. */
+  drawThreatRadar(game) {
+    const { ctx } = this;
+    const radius = 46;
+    const cx = game.width - radius - 16;
+    const cy = game.height - radius - 16;
+
+    ctx.strokeStyle = 'rgba(0,230,118,0.5)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#00e676';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (!game.ship || !game.ship.alive) return;
+    const blips = computeThreatBlips({ ship: game.ship, asteroids: game.asteroids, ufo: game.ufo, width: game.width, height: game.height });
+    blips.forEach((blip) => {
+      const r = blip.distance * radius;
+      const bx = cx + Math.cos(blip.angle) * r;
+      const by = cy + Math.sin(blip.angle) * r;
+      ctx.fillStyle = blip.type === 'ufo' ? (blip.sizeKey === 'BOSS' ? '#ff1744' : '#18ffff') : '#7c4dff';
+      ctx.beginPath();
+      ctx.arc(bx, by, 3, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
   drawCombo(game) {
     const { ctx } = this;
     const text = 'X' + game.combo.multiplier;
@@ -411,6 +442,7 @@ export class RenderingSystem {
     if (game.waveRecap) this.drawWaveRecap(game);
     if (game.frenzy) this.drawFrenzyBanner(game);
     if (game.loginStreakBanner) this.drawLoginStreakBanner(game);
+    if (game.state === STATES.PLAYING) this.drawThreatRadar(game);
 
     if (game.state === STATES.ATTRACT) {
       this.drawAttractMessages(game);
